@@ -2,11 +2,13 @@ import { ArrowDown, Sparkles } from "lucide-react";
 import {
   getFreeListingStats,
   getActiveBusinessListings,
+  getLiveBillboardSlots,
 } from "@/app/actions/marketplace";
 import BusinessListingDialog from "@/components/BusinessListingDialog";
 import BusinessMarqueeRows from "@/components/BusinessMarqueeRows";
 import ListingPaymentStatus from "@/components/ListingPaymentStatus";
 import ScarcityBanner from "@/components/ScarcityBanner";
+import VirtualBillboard from "@/components/VirtualBillboard";
 import { Metadata } from "next";
 import Link from "next/link";
 import { marketplaceCategories } from "@/optimizations/SEO/marketplace-categories";
@@ -23,9 +25,10 @@ export const metadata: Metadata = buildMetadata({
 export const revalidate = 300;
 
 export default async function MarketplacePage() {
-  const [businessListings, freeListingStats] = await Promise.all([
+  const [businessListings, freeListingStats, billboardSlots] = await Promise.all([
     getActiveBusinessListings(),
     getFreeListingStats(),
+    getLiveBillboardSlots(),
   ]);
 
   return (
@@ -112,6 +115,8 @@ export default async function MarketplacePage() {
             </div>
           </div>
         </section>
+
+        <VirtualBillboard slots={billboardSlots} />
 
         <nav
           aria-label="Related creator tools"

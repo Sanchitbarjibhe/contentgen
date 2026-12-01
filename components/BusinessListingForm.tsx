@@ -220,7 +220,12 @@ export default function BusinessListingForm({
           description: "Featured business listing",
           order_id: responseBody.orderId,
           theme: { color: "#8b5cf6" },
-          modal: { ondismiss: () => setLoading(false) },
+          modal: {
+            ondismiss: () => {
+              setLoading(false);
+              setErrorMessage("Checkout was closed before payment completed.");
+            },
+          },
           handler: async (paymentResponse: RazorpayPaymentResponse) => {
             try {
               const verifyResponse = await fetch("/api/verify-listing-payment", {
@@ -263,6 +268,13 @@ export default function BusinessListingForm({
               setLoading(false);
             }
           },
+        });
+        razorpay.on("payment.failed", (paymentFailure) => {
+          setErrorMessage(
+            paymentFailure.error?.description ??
+              "Payment failed. Please try again.",
+          );
+          setLoading(false);
         });
         razorpay.open();
         return;

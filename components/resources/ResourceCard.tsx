@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Check, Copy, ExternalLink, X } from "lucide-react";
+import { ArrowRight, Check, Copy, Crown, ExternalLink, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -10,6 +10,7 @@ import {
 } from "@/data/resources";
 import ResourceLikeButton from "@/components/resources/ResourceLikeButton";
 import ResourceShareButton from "@/components/resources/ResourceShareButton";
+import PremiumPromptPackCheckout from "@/components/resources/PremiumPromptPackCheckout";
 
 const categoryStyles = {
   "swipe-files": "border-indigo-400/25 bg-indigo-400/10 text-indigo-200",
@@ -81,11 +82,26 @@ export default function ResourceCard({
           {RESOURCE_CATEGORY_LABELS[resource.category]}
         </span>
         <div className="flex flex-col items-end gap-1">
-          <ResourceLikeButton
-            initialLiked={resource.liked}
-            initialLikesCount={resource.likesCount}
-            resourceId={resource.id}
-          />
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {resource.category === "prompt-packs" &&
+              resource.premium &&
+              resource.price && (
+                <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-violet-300/25 bg-violet-300/10 px-2.5 py-1 text-[11px] font-semibold text-violet-100">
+                  <Crown aria-hidden="true" className="size-3.5" />
+                  Premium ·{" "}
+                  {new Intl.NumberFormat("en-IN", {
+                    style: "currency",
+                    currency: resource.price.currency,
+                    maximumFractionDigits: 0,
+                  }).format(resource.price.amount / 100)}
+                </span>
+              )}
+            <ResourceLikeButton
+              initialLiked={resource.liked}
+              initialLikesCount={resource.likesCount}
+              resourceId={resource.id}
+            />
+          </div>
           {resource.category === "checklists" && checkedItems.length > 0 && (
             <span className="text-xs text-slate-500">
               {checkedItems.length}/{resource.items.length} complete
@@ -182,14 +198,21 @@ export default function ResourceCard({
           </>
         )}
         {resource.category === "prompt-packs" && (
-          <button
-            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300"
-            onClick={() => void copyToClipboard(resource.prompt)}
-            type="button"
-          >
-            {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
-            {copied ? "Copied Prompt" : "Copy Prompt"}
-          </button>
+          resource.premium ? (
+            <PremiumPromptPackCheckout
+              compact
+              initiallyUnlocked={resource.unlocked}
+            />
+          ) : (
+            <button
+              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300"
+              onClick={() => void copyToClipboard(resource.prompt)}
+              type="button"
+            >
+              {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
+              {copied ? "Copied Prompt" : "Copy Prompt"}
+            </button>
+          )
         )}
         {resource.category === "checklists" && (
           <button

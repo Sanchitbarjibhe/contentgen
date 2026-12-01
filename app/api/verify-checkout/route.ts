@@ -5,6 +5,18 @@ import { validatePaymentVerification } from "razorpay/dist/utils/razorpay-utils"
 import Stripe from "stripe";
 import { z } from "zod";
 import { AD_PRICING } from "@/lib/ad-pricing";
+import {
+  getRazorpayCredentials,
+  RAZORPAY_MISSING_CREDENTIALS_MESSAGE,
+} from "@/lib/razorpay-config";
+import { PREMIUM_PROMPT_PACK } from "@/data/resources";
+import {
+  createPremiumPackEntitlementToken,
+  PREMIUM_PROMPT_PACK_COOKIE,
+  PREMIUM_PROMPT_PACK_COOKIE_MAX_AGE,
+  PREMIUM_PROMPT_PACK_PROMPTS,
+  PREMIUM_PROMPT_PACK_SLUG,
+} from "@/data/premium-prompt-pack";
 
 export const runtime = "nodejs";
 
@@ -28,6 +40,17 @@ function isBillboardOrder(order: Orders.RazorpayOrder) {
     slot <= 8 &&
     (duration === "week" || duration === "month") &&
     Number(order.amount) === AD_PRICING[duration].INR
+  );
+}
+
+function isPremiumPromptPackOrder(order: Orders.RazorpayOrder) {
+  return (
+    order.status === "paid" &&
+    order.currency === PREMIUM_PROMPT_PACK.price.currency &&
+    order.receipt?.startsWith("pack-") === true &&
+    order.notes?.product === "premium-prompt-pack" &&
+    order.notes?.slug === PREMIUM_PROMPT_PACK_SLUG &&
+    Number(order.amount) === PREMIUM_PROMPT_PACK.price.amount
   );
 }
 
@@ -67,15 +90,17 @@ export async function GET(request: NextRequest) {
     }
 
     if (provider === "razorpay" && razorpayOrderId) {
-      const keyId = process.env.RAZORPAY_KEY_ID;
-      const keySecret = process.env.RAZORPAY_SECRET_KEY;
-      if (!keyId || !keySecret) {
+      const credentials = getRazorpayCredentials();
+      if (!credentials) {
         return NextResponse.json(
-          { error: "Razorpay payment verification is not configured." },
-          { status: 503 },
+          { error: RAZORPAY_MISSING_CREDENTIALS_MESSAGE },
+          { status: 500 },
         );
       }
-      const razorpay = new Razorpay({ key_id: keyId, key_secret: keySecret });
+      const razorpay = new Razorpay({
+        key_id: credentials.keyId,
+        key_secret: credentials.keySecret,
+      });
       const order = await razorpay.orders.fetch(razorpayOrderId);
       return NextResponse.json({ verified: isBillboardOrder(order) });
     }
@@ -114,16 +139,13 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid Razorpay payment details." }, { status: 400 });
   }
 
-  const keyId = process.env.RAZORPAY_KEY_ID;
-  const keySecret = process.env.RAZORPAY_SECRET_KEY;
-  if (!keyId || !keySecret) {
+  const credentials = getRazorpayCredentials();
+  if (!credentials) {
     return NextResponse.json(
-      { error: "Razorpay payment verification is not configured on this server." },
-      { status: 503 },
+      { error: RAZORPAY_MISSING_CREDENTIALS_MESSAGE },
+      { status: 500 },
     );
   }
-
-  const razorpay = new Razorpay({ key_id: keyId, key_secret: keySecret });
 
   try {
     const isValid = validatePaymentVerification(
@@ -132,13 +154,17 @@ export async function POST(request: NextRequest) {
         payment_id: parsed.data.razorpay_payment_id,
       },
       parsed.data.razorpay_signature,
-      keySecret,
+      credentials.keySecret,
     );
 
     if (!isValid) {
       return NextResponse.json({ error: "Razorpay payment signature is invalid." }, { status: 400 });
     }
 
+    const razorpay = new Razorpay({
+      key_id: credentials.keyId,
+      key_secret: credentials.keySecret,
+    });
     const [payment, order] = await Promise.all([
       razorpay.payments.fetch(parsed.data.razorpay_payment_id),
       razorpay.orders.fetch(parsed.data.razorpay_order_id),
@@ -146,9 +172,8 @@ export async function POST(request: NextRequest) {
     if (
       payment.order_id !== parsed.data.razorpay_order_id ||
       payment.status !== "captured" ||
-      payment.currency !== "INR" ||
-      Number(payment.amount) !== Number(order.amount) ||
-      !isBillboardOrder(order)
+      payment.currency !== order.currency ||
+      Number(payment.amount) !== Number(order.amount)
     ) {
       return NextResponse.json(
         { error: "The payment has not been captured for this order." },
@@ -156,7 +181,36 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    return NextResponse.json({ verified: true });
+    if (isBillboardOrder(order)) {
+      return NextResponse.json({ verified: true });
+    }
+
+    if (isPremiumPromptPackOrder(order)) {
+      const expiresAt = Date.now() + PREMIUM_PROMPT_PACK_COOKIE_MAX_AGE * 1000;
+      const token = createPremiumPackEntitlementToken(
+        PREMIUM_PROMPT_PACK_SLUG,
+        expiresAt,
+        credentials.keySecret,
+      );
+      const response = NextResponse.json({
+        verified: true,
+        product: "premium-prompt-pack",
+        prompts: PREMIUM_PROMPT_PACK_PROMPTS,
+      });
+      response.cookies.set(PREMIUM_PROMPT_PACK_COOKIE, token, {
+        httpOnly: true,
+        maxAge: PREMIUM_PROMPT_PACK_COOKIE_MAX_AGE,
+        path: "/resources",
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+      });
+      return response;
+    }
+
+    return NextResponse.json(
+      { error: "The payment order is not a recognized HookTos checkout." },
+      { status: 409 },
+    );
   } catch (error) {
     console.error("[ad checkout] Razorpay payment verification failed:", error);
     return NextResponse.json(

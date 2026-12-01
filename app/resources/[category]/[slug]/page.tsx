@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Check, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Crown, Sparkles } from "lucide-react";
 import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
 import {
@@ -16,12 +16,20 @@ import ResourceDetailActions from "@/components/resources/ResourceDetailActions"
 import ResourceEarlyAccessForm from "@/components/resources/ResourceEarlyAccessForm";
 import ResourceLikeButton from "@/components/resources/ResourceLikeButton";
 import ResourceShareButton from "@/components/resources/ResourceShareButton";
+import PremiumPromptPackCheckout from "@/components/resources/PremiumPromptPackCheckout";
+import {
+  PREMIUM_PROMPT_PACK_COOKIE,
+  PREMIUM_PROMPT_PACK_PROMPTS,
+  PREMIUM_PROMPT_PACK_SLUG,
+  hasPremiumPackEntitlement,
+} from "@/data/premium-prompt-pack";
 import {
   fromCreatorResourceRow,
   isResourceVisitorKey,
   RESOURCE_VISITOR_COOKIE,
 } from "@/lib/creator-resources";
 import { prisma } from "@/lib/prisma";
+import { getRazorpayCredentials } from "@/lib/razorpay-config";
 
 type PageProps = {
   params: Promise<{ category: string; slug: string }>;
@@ -43,6 +51,14 @@ async function loadResource(
   slug: string,
   includeVisitorLike: boolean,
 ): Promise<ResourceCardData | undefined> {
+  const staticResource = getStaticResource(category, slug);
+  if (
+    staticResource?.category === "prompt-packs" &&
+    staticResource.premium
+  ) {
+    return staticResource;
+  }
+
   try {
     const row = await prisma.creatorResource.findUnique({ where: { slug } });
     if (row && row.category === category) {
@@ -104,6 +120,27 @@ export default async function ResourceDetailPage({ params }: PageProps) {
 
   const categoryLabel = RESOURCE_CATEGORY_LABELS[resource.category];
   const resourceUrl = `/resources/${resource.category}/${resource.slug}`;
+  let unlockedPrompts:
+    | { title: string; content: string }[]
+    | undefined;
+  if (
+    resource.category === "prompt-packs" &&
+    resource.premium &&
+    resource.slug === PREMIUM_PROMPT_PACK_SLUG
+  ) {
+    const cookieStore = await cookies();
+    const credentials = getRazorpayCredentials();
+    const entitlement = cookieStore.get(PREMIUM_PROMPT_PACK_COOKIE)?.value;
+    if (
+      hasPremiumPackEntitlement(
+        entitlement,
+        resource.slug,
+        credentials?.keySecret,
+      )
+    ) {
+      unlockedPrompts = [...PREMIUM_PROMPT_PACK_PROMPTS];
+    }
+  }
 
   return (
     <main className="relative isolate min-h-screen overflow-hidden bg-[#0d1021] px-4 pb-20 pt-8 text-slate-100 sm:px-6 sm:pt-12 lg:px-8">
@@ -139,9 +176,24 @@ export default async function ResourceDetailPage({ params }: PageProps) {
         </nav>
 
         <article className="mt-8 rounded-3xl border border-slate-700/70 bg-slate-900/40 p-5 shadow-2xl shadow-black/20 ring-1 ring-white/[0.03] backdrop-blur-xl sm:mt-12 sm:p-9">
-          <span className="inline-flex rounded-full border border-indigo-400/25 bg-indigo-400/10 px-3 py-1 text-xs font-semibold text-indigo-200">
-            {categoryLabel}
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex rounded-full border border-indigo-400/25 bg-indigo-400/10 px-3 py-1 text-xs font-semibold text-indigo-200">
+              {categoryLabel}
+            </span>
+            {resource.category === "prompt-packs" &&
+              resource.premium &&
+              resource.price && (
+                <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-violet-300/25 bg-violet-300/10 px-3 py-1 text-xs font-semibold text-violet-100">
+                  <Crown aria-hidden="true" className="size-3.5" />
+                  Premium ·{" "}
+                  {new Intl.NumberFormat("en-IN", {
+                    style: "currency",
+                    currency: resource.price.currency,
+                    maximumFractionDigits: 0,
+                  }).format(resource.price.amount / 100)}
+                </span>
+              )}
+          </div>
           <h1 className="mt-5 break-words text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
             {resource.title}
           </h1>
@@ -195,7 +247,11 @@ export default async function ResourceDetailPage({ params }: PageProps) {
               </div>
             )}
 
-            {resource.category === "prompt-packs" && (
+            {resource.category === "prompt-packs" && resource.premium && (
+              <PremiumPromptPackCheckout initialPrompts={unlockedPrompts} />
+            )}
+
+            {resource.category === "prompt-packs" && !resource.premium && (
               <div className="space-y-5">
                 <h2 className="text-lg font-bold text-white">Ready-to-use prompt</h2>
                 <pre className="overflow-auto whitespace-pre-wrap break-words rounded-2xl border border-slate-800 bg-slate-950/60 p-5 font-sans text-sm leading-7 text-slate-200 sm:p-6">

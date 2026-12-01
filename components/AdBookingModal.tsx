@@ -360,6 +360,7 @@ export default function AdBookingModal({
           ondismiss: () => {
             setLoading(false);
             setRazorpayOpened(false);
+            setError("Checkout was closed before payment completed.");
           },
         },
       });

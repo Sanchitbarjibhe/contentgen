@@ -6,6 +6,10 @@ import { validatePaymentVerification } from "razorpay/dist/utils/razorpay-utils"
 import Stripe from "stripe";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import {
+  getRazorpayCredentials,
+  RAZORPAY_MISSING_CREDENTIALS_MESSAGE,
+} from "@/lib/razorpay-config";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -193,12 +197,11 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid Razorpay payment details." }, { status: 400 });
   }
 
-  const keyId = process.env.RAZORPAY_KEY_ID;
-  const keySecret = process.env.RAZORPAY_SECRET_KEY;
-  if (!keyId || !keySecret) {
+  const credentials = getRazorpayCredentials();
+  if (!credentials) {
     return NextResponse.json(
-      { error: "Razorpay payment verification is not configured." },
-      { status: 503 },
+      { error: RAZORPAY_MISSING_CREDENTIALS_MESSAGE },
+      { status: 500 },
     );
   }
 
@@ -227,13 +230,16 @@ export async function POST(request: NextRequest) {
         payment_id: parsed.data.razorpay_payment_id,
       },
       parsed.data.razorpay_signature,
-      keySecret,
+      credentials.keySecret,
     );
     if (!signatureIsValid) {
       return NextResponse.json({ error: "Razorpay payment signature is invalid." }, { status: 400 });
     }
 
-    const razorpay = new Razorpay({ key_id: keyId, key_secret: keySecret });
+    const razorpay = new Razorpay({
+      key_id: credentials.keyId,
+      key_secret: credentials.keySecret,
+    });
     const [payment, order] = await Promise.all([
       razorpay.payments.fetch(parsed.data.razorpay_payment_id),
       razorpay.orders.fetch(parsed.data.razorpay_order_id),

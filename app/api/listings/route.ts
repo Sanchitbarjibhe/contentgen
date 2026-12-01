@@ -5,6 +5,11 @@ import Stripe from "stripe";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { FREE_LISTING_CAPACITY } from "@/lib/marketplace-listings";
+import {
+  getRazorpayCredentials,
+  isRazorpayAuthenticationError,
+  RAZORPAY_MISSING_CREDENTIALS_MESSAGE,
+} from "@/lib/razorpay-config";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -278,18 +283,18 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    const keyId = process.env.RAZORPAY_KEY_ID;
-    const keySecret = process.env.RAZORPAY_SECRET_KEY;
-    if (!keyId || !keySecret) {
-      return errorResponse(
-        "Razorpay checkout is not configured on this server.",
-        503,
-      );
+    if (amount < 100) {
+      return errorResponse("The minimum Razorpay payment is 100 paise.", 400);
+    }
+
+    const credentials = getRazorpayCredentials();
+    if (!credentials) {
+      return errorResponse(RAZORPAY_MISSING_CREDENTIALS_MESSAGE, 500);
     }
 
     const order = await new Razorpay({
-      key_id: keyId,
-      key_secret: keySecret,
+      key_id: credentials.keyId,
+      key_secret: credentials.keySecret,
     }).orders.create({
       amount,
       currency,
@@ -309,10 +314,16 @@ export async function POST(request: NextRequest) {
       orderId: order.id,
       amount,
       currency,
-      keyId,
+      keyId: credentials.keyId,
     });
   } catch (error) {
     console.error(`[business listing] ${gateway} checkout creation failed:`, error);
+    if (gateway === "razorpay" && isRazorpayAuthenticationError(error)) {
+      return errorResponse(
+        "Razorpay authentication failed. Check the server credentials.",
+        401,
+      );
+    }
     return errorResponse("Unable to start checkout. Please try again.", 502);
   }
 }

@@ -7,10 +7,17 @@ import {
   type AdCurrency,
   type AdGateway,
 } from "@/lib/ad-pricing";
+import {
+  getRazorpayCredentials,
+  isRazorpayAuthenticationError,
+  RAZORPAY_MISSING_CREDENTIALS_MESSAGE,
+} from "@/lib/razorpay-config";
+import { PREMIUM_PROMPT_PACK } from "@/data/resources";
+import { PREMIUM_PROMPT_PACK_SLUG } from "@/data/premium-prompt-pack";
 
 export const runtime = "nodejs";
 
-const RequestSchema = z
+const AdRequestSchema = z
   .object({
     slot: z.number().int().min(1).max(8),
     duration: z.enum(["week", "month"]),
@@ -20,6 +27,15 @@ const RequestSchema = z
     bannerName: z.string().trim().max(120).optional(),
   })
   .strict();
+
+const PromptPackRequestSchema = z
+  .object({
+    product: z.literal("premium-prompt-pack"),
+    slug: z.literal(PREMIUM_PROMPT_PACK_SLUG),
+  })
+  .strict();
+
+const RequestSchema = z.union([AdRequestSchema, PromptPackRequestSchema]);
 
 const EURO_COUNTRIES = new Set([
   "AT",
@@ -65,6 +81,48 @@ function errorResponse(message: string, status: number) {
   return NextResponse.json({ error: message }, { status });
 }
 
+async function createPromptPackOrder() {
+  const credentials = getRazorpayCredentials();
+  if (!credentials) {
+    return errorResponse(RAZORPAY_MISSING_CREDENTIALS_MESSAGE, 500);
+  }
+
+  if (PREMIUM_PROMPT_PACK.price.amount < 100) {
+    return errorResponse("The minimum Razorpay payment is 100 paise.", 400);
+  }
+
+  try {
+    const order = await new Razorpay({
+      key_id: credentials.keyId,
+      key_secret: credentials.keySecret,
+    }).orders.create({
+      amount: PREMIUM_PROMPT_PACK.price.amount,
+      currency: PREMIUM_PROMPT_PACK.price.currency,
+      receipt: `pack-${Date.now()}`,
+      notes: {
+        product: "premium-prompt-pack",
+        slug: PREMIUM_PROMPT_PACK.slug,
+      },
+    });
+
+    return NextResponse.json({
+      orderId: order.id,
+      amount: order.amount,
+      currency: order.currency,
+      keyId: credentials.keyId,
+    });
+  } catch (error) {
+    console.error("[premium prompt pack] Razorpay order creation failed:", error);
+    if (isRazorpayAuthenticationError(error)) {
+      return errorResponse(
+        "Razorpay authentication failed. Check the server credentials.",
+        401,
+      );
+    }
+    return errorResponse("Unable to start checkout. Please try again.", 502);
+  }
+}
+
 export async function POST(request: NextRequest) {
   const originHeader = request.headers.get("origin");
   if (originHeader) {
@@ -81,6 +139,10 @@ export async function POST(request: NextRequest) {
   const parsed = RequestSchema.safeParse(body);
   if (!parsed.success) {
     return errorResponse("Invalid ad booking details.", 400);
+  }
+
+  if ("product" in parsed.data) {
+    return createPromptPackOrder();
   }
 
   const country = (parsed.data.country ?? detectCountry(request))?.toUpperCase();
@@ -167,13 +229,19 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    const keyId = process.env.RAZORPAY_KEY_ID;
-    const keySecret = process.env.RAZORPAY_SECRET_KEY;
-    if (!keyId || !keySecret) {
-      return errorResponse("Razorpay checkout is not configured on this server.", 503);
+    if (amount < 100) {
+      return errorResponse("The minimum Razorpay payment is 100 paise.", 400);
     }
 
-    const razorpay = new Razorpay({ key_id: keyId, key_secret: keySecret });
+    const credentials = getRazorpayCredentials();
+    if (!credentials) {
+      return errorResponse(RAZORPAY_MISSING_CREDENTIALS_MESSAGE, 500);
+    }
+
+    const razorpay = new Razorpay({
+      key_id: credentials.keyId,
+      key_secret: credentials.keySecret,
+    });
     const order = await razorpay.orders.create({
       amount,
       currency: "INR",
@@ -191,10 +259,16 @@ export async function POST(request: NextRequest) {
       orderId: order.id,
       amount,
       currency: order.currency,
-      keyId,
+      keyId: credentials.keyId,
     });
   } catch (error) {
     console.error(`[ad checkout] ${gateway} checkout creation failed:`, error);
+    if (gateway === "razorpay" && isRazorpayAuthenticationError(error)) {
+      return errorResponse(
+        "Razorpay authentication failed. Check the server credentials.",
+        401,
+      );
+    }
     return errorResponse("Unable to start checkout. Please try again.", 502);
   }
 }

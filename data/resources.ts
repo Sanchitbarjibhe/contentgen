@@ -28,6 +28,11 @@ export type CreatorNiche =
   | "Beauty, Fashion & Lifestyle"
   | "Gaming & Tech Hardware";
 
+export const PREMIUM_PROMPT_PACK = {
+  slug: "ultimate-viral-hooks-short-form-script-prompt-pack-pro",
+  price: { amount: 19900, currency: "INR" as const },
+};
+
 export const CREATOR_NICHES: CreatorNiche[] = [
   "AI Tools & Tech",
   "SaaS & Startups",
@@ -64,6 +69,12 @@ export type SwipeFileResource = ResourceBase & {
 export type PromptPackResource = ResourceBase & {
   category: "prompt-packs";
   prompt: string;
+  premium?: boolean;
+  unlocked?: boolean;
+  price?: {
+    amount: number;
+    currency: "INR";
+  };
 };
 
 export type ChecklistResource = ResourceBase & {
@@ -889,6 +900,24 @@ export const resources: CreatorResource[] = [
     niches: ["Creator Economy / Monetization", "Digital Marketing & Creator Growth", "Marketing Agencies"],
     prompt:
       "Help me repurpose one existing post into platform-appropriate short-form content. First ask me to provide the original post or transcript, its intended audience, the main takeaway, and any factual or usage constraints. Identify the core idea and list what must remain accurate. Then create distinct concepts for TikTok, Instagram Reels, and YouTube Shorts, plus a concise carousel outline and a text-post version. For each, provide an opening, structure, visual or formatting approach, and one suitable call to action. Do not copy another creator's style, add unsupported claims, or make the versions feel like identical cross-posts.",
+  },
+  {
+    category: "prompt-packs",
+    slug: PREMIUM_PROMPT_PACK.slug,
+    title: "Ultimate Viral Hooks & Short-Form Script Prompt Pack (Pro)",
+    description:
+      "A premium set of eight detailed prompts for AI and SaaS demos, creator stories, scroll-stopping hooks, retention re-hooks, short-form scripts, and conversion-minded CTAs. Designed to produce specific, honest ideas without promising virality.",
+    platforms: allPlatforms,
+    niches: [
+      "AI Tools & Tech",
+      "SaaS & Startups",
+      "Creator Economy / Monetization",
+      "Short-Form Video & Hooks",
+    ],
+    premium: true,
+    price: PREMIUM_PROMPT_PACK.price,
+    prompt:
+      "Premium pack: eight copy-ready prompts for hook generation, AI and SaaS demos, short-form scripts, retention re-hooks, creator-economy storytelling, and clear CTAs. Unlock to view and copy the complete prompts.",
   },
 ];
 

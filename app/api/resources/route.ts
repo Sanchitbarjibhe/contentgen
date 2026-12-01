@@ -4,6 +4,7 @@ import {
   CreatorResource,
   type PersistedCreatorResource,
   RESOURCE_CATEGORIES,
+  resources as staticResources,
   type ResourceCategory,
 } from "@/data/resources";
 import {
@@ -74,14 +75,39 @@ export async function GET(request: NextRequest) {
       return errorResponse("Resource data is temporarily unavailable.", 500);
     }
 
+    const premiumPack = staticResources.find(
+      (resource) =>
+        resource.category === "prompt-packs" && resource.premium,
+    );
+    const resourcesWithPremiumPack = validResources.filter(
+      (resource) => resource.slug !== premiumPack?.slug,
+    );
+    if (
+      premiumPack &&
+      (!categoryParam || categoryParam === premiumPack.category) &&
+      (!niche ||
+        premiumPack.niches.some((item) =>
+          item.toLocaleLowerCase().includes(niche.toLocaleLowerCase()),
+        )) &&
+      (!search ||
+        getResourceSearchText(premiumPack).includes(search.toLocaleLowerCase()))
+    ) {
+      resourcesWithPremiumPack.push({
+        ...premiumPack,
+        id: "",
+        likesCount: 0,
+        liked: false,
+      });
+    }
+
     const normalizedSearch = search?.toLocaleLowerCase();
-    const data = validResources.filter(
+    const data = resourcesWithPremiumPack.filter(
       (resource: CreatorResource) =>
         !normalizedSearch ||
         getResourceSearchText(resource).includes(normalizedSearch),
     );
     const response = NextResponse.json(
-      { data, source: "database" },
+      { data, source: "database+static" },
       { headers: { "Cache-Control": "no-store" } },
     );
 
