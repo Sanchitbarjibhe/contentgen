@@ -20,7 +20,10 @@ import {
   RESOURCE_VISITOR_COOKIE,
 } from "@/lib/creator-resources";
 import { prisma } from "@/lib/prisma";
-import { isPremiumPackUnlockedForRequest } from "@/data/premium-prompt-pack";
+import {
+  getPremiumResourceCard,
+  isPremiumResourceUnlockedForRequest,
+} from "@/data/premium-resources.server";
 
 type PageProps = {
   params: Promise<{ category: string }>;
@@ -70,13 +73,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 async function loadCategoryResources(
   category: ResourceCategory,
 ): Promise<ResourceCardData[]> {
-  const isPremiumPackUnlocked = await isPremiumPackUnlockedForRequest();
-  const fallback = [...starterResources, ...nicheResources].filter(
-    (resource) => resource.category === category,
-  ).map((resource) =>
-    resource.category === "prompt-packs" && resource.premium
-      ? { ...resource, unlocked: isPremiumPackUnlocked }
-      : resource,
+  const fallback = await Promise.all(
+    [...starterResources, ...nicheResources]
+      .filter((resource) => resource.category === category)
+      .map(async (resource) =>
+        resource.premium
+          ? getPremiumResourceCard(
+              resource,
+              await isPremiumResourceUnlockedForRequest(resource.slug),
+            )
+          : resource,
+      ),
   );
 
   try {
@@ -112,7 +119,10 @@ async function loadCategoryResources(
     );
     const premiumFallbacks = fallback.filter(
       (resource) =>
-        resource.category === "prompt-packs" && resource.premium,
+        resource.premium &&
+        (resource.category === "prompt-packs" ||
+          resource.category === "templates" ||
+          resource.category === "swipe-files"),
     );
     for (const premiumResource of premiumFallbacks) {
       const existingIndex = databaseResources.findIndex(

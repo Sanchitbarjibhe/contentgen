@@ -12,8 +12,7 @@ import {
   isRazorpayAuthenticationError,
   RAZORPAY_MISSING_CREDENTIALS_MESSAGE,
 } from "@/lib/razorpay-config";
-import { PREMIUM_PROMPT_PACK } from "@/data/resources";
-import { PREMIUM_PROMPT_PACK_SLUG } from "@/data/premium-prompt-pack";
+import { getPremiumResourceConfig } from "@/data/premium-resources.server";
 
 export const runtime = "nodejs";
 
@@ -28,14 +27,15 @@ const AdRequestSchema = z
   })
   .strict();
 
-const PromptPackRequestSchema = z
+const PremiumResourceRequestSchema = z
   .object({
-    product: z.literal("premium-prompt-pack"),
-    slug: z.literal(PREMIUM_PROMPT_PACK_SLUG),
+    product: z.literal("premium-resource"),
+    resourceSlug: z.string().min(1).max(120),
+    category: z.enum(["prompt-packs", "templates", "swipe-files"]),
   })
   .strict();
 
-const RequestSchema = z.union([AdRequestSchema, PromptPackRequestSchema]);
+const RequestSchema = z.union([AdRequestSchema, PremiumResourceRequestSchema]);
 
 const EURO_COUNTRIES = new Set([
   "AT",
@@ -81,13 +81,18 @@ function errorResponse(message: string, status: number) {
   return NextResponse.json({ error: message }, { status });
 }
 
-async function createPromptPackOrder() {
+async function createPremiumResourceOrder(category: string, slug: string) {
+  const config = getPremiumResourceConfig(category, slug);
+  if (!config) {
+    return errorResponse("This resource is not available for Premium checkout.", 404);
+  }
+
   const credentials = getRazorpayCredentials();
   if (!credentials) {
     return errorResponse(RAZORPAY_MISSING_CREDENTIALS_MESSAGE, 500);
   }
 
-  if (PREMIUM_PROMPT_PACK.price.amount < 100) {
+  if (config.resource.price.amount < 100) {
     return errorResponse("The minimum Razorpay payment is 100 paise.", 400);
   }
 
@@ -96,12 +101,13 @@ async function createPromptPackOrder() {
       key_id: credentials.keyId,
       key_secret: credentials.keySecret,
     }).orders.create({
-      amount: PREMIUM_PROMPT_PACK.price.amount,
-      currency: PREMIUM_PROMPT_PACK.price.currency,
-      receipt: `pack-${Date.now()}`,
+      amount: config.resource.price.amount,
+      currency: config.resource.price.currency,
+      receipt: `resource-${Date.now()}`,
       notes: {
-        product: "premium-prompt-pack",
-        slug: PREMIUM_PROMPT_PACK.slug,
+        product: "premium-resource",
+        category,
+        slug,
       },
     });
 
@@ -112,7 +118,7 @@ async function createPromptPackOrder() {
       keyId: credentials.keyId,
     });
   } catch (error) {
-    console.error("[premium prompt pack] Razorpay order creation failed:", error);
+    console.error(`[premium resource] Razorpay order creation failed for ${slug}:`, error);
     if (isRazorpayAuthenticationError(error)) {
       return errorResponse(
         "Razorpay authentication failed. Check the server credentials.",
@@ -138,11 +144,14 @@ export async function POST(request: NextRequest) {
   const body: unknown = await request.json().catch(() => null);
   const parsed = RequestSchema.safeParse(body);
   if (!parsed.success) {
-    return errorResponse("Invalid ad booking details.", 400);
+    return errorResponse("Invalid checkout details.", 400);
   }
 
   if ("product" in parsed.data) {
-    return createPromptPackOrder();
+    return createPremiumResourceOrder(
+      parsed.data.category,
+      parsed.data.resourceSlug,
+    );
   }
 
   const country = (parsed.data.country ?? detectCountry(request))?.toUpperCase();

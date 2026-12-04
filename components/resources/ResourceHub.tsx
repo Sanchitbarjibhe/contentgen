@@ -84,7 +84,10 @@ export default function ResourceHub({
           const combinedResources: ResourceCardData[] = [...payload.data];
           for (const premiumResource of initialResources.filter(
             (resource) =>
-              resource.category === "prompt-packs" && resource.premium,
+              (resource.category === "prompt-packs" ||
+                resource.category === "templates" ||
+                resource.category === "swipe-files") &&
+              resource.premium,
           )) {
             const existingIndex = combinedResources.findIndex(
               (resource) =>

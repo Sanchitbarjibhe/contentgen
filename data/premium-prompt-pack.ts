@@ -1,13 +1,19 @@
 import "server-only";
-import { createHmac, timingSafeEqual } from "node:crypto";
-import { cookies } from "next/headers";
-import { PREMIUM_PROMPT_PACK } from "@/data/resources";
-import { getRazorpayCredentials } from "@/lib/razorpay-config";
+import {
+  PREMIUM_PROMPT_PACK,
+  PREMIUM_PROMPT_PACK_COOKIE,
+  PREMIUM_PROMPT_PACK_SLUG,
+} from "@/data/premium-prompt-pack-config";
+import {
+  createResourceEntitlementToken,
+  hasResourceEntitlement,
+} from "@/data/premium-resource-entitlements.server";
 
-export const PREMIUM_PROMPT_PACK_SLUG = PREMIUM_PROMPT_PACK.slug;
-export const PREMIUM_PROMPT_PACK_COOKIE =
-  "hooktos_premium_ultimate_viral_hooks_pack";
-export const PREMIUM_PROMPT_PACK_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
+export {
+  PREMIUM_PROMPT_PACK,
+  PREMIUM_PROMPT_PACK_COOKIE,
+  PREMIUM_PROMPT_PACK_SLUG,
+};
 
 export const PREMIUM_PROMPT_PACK_PROMPTS = [
   {
@@ -52,18 +58,12 @@ export const PREMIUM_PROMPT_PACK_PROMPTS = [
   },
 ] as const;
 
-function createEntitlementSignature(slug: string, expiresAt: number, secret: string) {
-  return createHmac("sha256", secret)
-    .update(`${slug}:${expiresAt}`)
-    .digest("hex");
-}
-
 export function createPremiumPackEntitlementToken(
   slug: string,
   expiresAt: number,
   secret: string,
 ) {
-  return `${expiresAt}.${createEntitlementSignature(slug, expiresAt, secret)}`;
+  return createResourceEntitlementToken(slug, expiresAt, secret);
 }
 
 export function hasPremiumPackEntitlement(
@@ -72,31 +72,5 @@ export function hasPremiumPackEntitlement(
   secret: string | undefined,
   now = Date.now(),
 ) {
-  if (!token || !secret) return false;
-  const [expiresAtText, signature, extra] = token.split(".");
-  if (
-    extra !== undefined ||
-    typeof expiresAtText !== "string" ||
-    typeof signature !== "string" ||
-    !/^\d+$/.test(expiresAtText) ||
-    !/^[a-f0-9]{64}$/.test(signature)
-  ) {
-    return false;
-  }
-
-  const expiresAt = Number(expiresAtText);
-  if (!Number.isSafeInteger(expiresAt) || expiresAt <= now) return false;
-
-  const expected = createEntitlementSignature(slug, expiresAt, secret);
-  return timingSafeEqual(Buffer.from(signature, "hex"), Buffer.from(expected, "hex"));
-}
-
-export async function isPremiumPackUnlockedForRequest() {
-  const cookieStore = await cookies();
-  const credentials = getRazorpayCredentials();
-  return hasPremiumPackEntitlement(
-    cookieStore.get(PREMIUM_PROMPT_PACK_COOKIE)?.value,
-    PREMIUM_PROMPT_PACK_SLUG,
-    credentials?.keySecret,
-  );
+  return hasResourceEntitlement(token, slug, secret, now);
 }

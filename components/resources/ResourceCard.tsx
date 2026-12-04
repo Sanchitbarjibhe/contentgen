@@ -10,7 +10,7 @@ import {
 } from "@/data/resources";
 import ResourceLikeButton from "@/components/resources/ResourceLikeButton";
 import ResourceShareButton from "@/components/resources/ResourceShareButton";
-import PremiumPromptPackCheckout from "@/components/resources/PremiumPromptPackCheckout";
+import PremiumResourceCheckout from "@/components/resources/PremiumResourceCheckout";
 
 const categoryStyles = {
   "swipe-files": "border-indigo-400/25 bg-indigo-400/10 text-indigo-200",
@@ -83,19 +83,17 @@ export default function ResourceCard({
         </span>
         <div className="flex flex-col items-end gap-1">
           <div className="flex flex-wrap items-center justify-end gap-2">
-            {resource.category === "prompt-packs" &&
-              resource.premium &&
-              resource.price && (
-                <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-violet-300/25 bg-violet-300/10 px-2.5 py-1 text-[11px] font-semibold text-violet-100">
-                  <Crown aria-hidden="true" className="size-3.5" />
-                  Premium ·{" "}
-                  {new Intl.NumberFormat("en-IN", {
-                    style: "currency",
-                    currency: resource.price.currency,
-                    maximumFractionDigits: 0,
-                  }).format(resource.price.amount / 100)}
-                </span>
-              )}
+            {resource.premium && resource.price && (
+              <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-violet-300/25 bg-violet-300/10 px-2.5 py-1 text-[11px] font-semibold text-violet-100">
+                <Crown aria-hidden="true" className="size-3.5" />
+                Premium ·{" "}
+                {new Intl.NumberFormat("en-IN", {
+                  style: "currency",
+                  currency: resource.price.currency,
+                  maximumFractionDigits: 0,
+                }).format(resource.price.amount / 100)}
+              </span>
+            )}
             <ResourceLikeButton
               initialLiked={resource.liked}
               initialLikesCount={resource.likesCount}
@@ -117,7 +115,8 @@ export default function ResourceCard({
         {resource.description}
       </p>
 
-      {resource.category === "swipe-files" && (
+      {resource.category === "swipe-files" &&
+        (!resource.premium || resource.unlocked) && (
         <blockquote className="mt-4 rounded-xl border border-indigo-400/15 bg-indigo-400/[0.06] p-4 text-sm leading-6 text-slate-200">
           &ldquo;{resource.hook}&rdquo;
         </blockquote>
@@ -179,31 +178,42 @@ export default function ResourceCard({
       </div>
 
       <div className="mt-auto flex flex-wrap gap-2 pt-5">
+        {resource.premium &&
+          resource.price &&
+          (resource.category === "prompt-packs" ||
+            resource.category === "templates" ||
+            resource.category === "swipe-files") && (
+            <PremiumResourceCheckout
+              amountPaise={resource.price.amount}
+              badgeLabel="👑 Premium"
+              category={resource.category}
+              compact
+              initiallyUnlocked={resource.unlocked}
+              preview={resource.description}
+              resourceSlug={resource.slug}
+              title={resource.title}
+            />
+          )}
         {resource.category === "swipe-files" && (
           <>
-            <button
+            {!resource.premium && <button
               className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300"
               onClick={() => void copyToClipboard(resource.hook)}
               type="button"
             >
               {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
               {copied ? "Copied Hook" : "Copy Hook"}
-            </button>
-            <Link
+            </button>}
+            {!resource.premium && <Link
               className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-slate-700 bg-white/[0.04] px-3.5 py-2 text-xs font-semibold text-slate-200 transition hover:border-indigo-400/40 hover:text-white"
               href={generatorHref}
             >
               Try in Generator <ArrowRight className="size-3.5" />
-            </Link>
+            </Link>}
           </>
         )}
         {resource.category === "prompt-packs" && (
-          resource.premium ? (
-            <PremiumPromptPackCheckout
-              compact
-              initiallyUnlocked={resource.unlocked}
-            />
-          ) : (
+          !resource.premium && (
             <button
               className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300"
               onClick={() => void copyToClipboard(resource.prompt)}
@@ -225,13 +235,15 @@ export default function ResourceCard({
           </button>
         )}
         {resource.category === "templates" && (
-          <button
-            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300"
-            onClick={() => setIsPreviewOpen(true)}
-            type="button"
-          >
-            Preview Template <ExternalLink className="size-3.5" />
-          </button>
+          !resource.premium && (
+            <button
+              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300"
+              onClick={() => setIsPreviewOpen(true)}
+              type="button"
+            >
+              Preview Template <ExternalLink className="size-3.5" />
+            </button>
+          )
         )}
         <Link
           className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-slate-400 transition hover:text-white"

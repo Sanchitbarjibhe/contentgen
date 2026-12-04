@@ -5,7 +5,10 @@ import { nicheResources } from "@/data/niche-resources";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { collectionPageSchema } from "@/lib/seo/schema";
 import JsonLd from "@/components/seo/JsonLd";
-import { isPremiumPackUnlockedForRequest } from "@/data/premium-prompt-pack";
+import {
+  getPremiumResourceCard,
+  isPremiumResourceUnlockedForRequest,
+} from "@/data/premium-resources.server";
 
 const pageTitle = "Creator Resource Hub & Swipe Files";
 const pageDescription =
@@ -22,12 +25,15 @@ export function generateMetadata(): Metadata {
 export const dynamic = "force-dynamic";
 
 export default async function ResourcesPage() {
-  const isPremiumPackUnlocked = await isPremiumPackUnlockedForRequest();
-  const allResources = [...resources, ...nicheResources].map(
-    (resource) =>
-      resource.category === "prompt-packs" && resource.premium
-        ? { ...resource, unlocked: isPremiumPackUnlocked }
+  const allResources = await Promise.all(
+    [...resources, ...nicheResources].map(async (resource) =>
+      resource.premium
+        ? getPremiumResourceCard(
+            resource,
+            await isPremiumResourceUnlockedForRequest(resource.slug),
+          )
         : resource,
+    ),
   );
   const structuredData = collectionPageSchema({
     name: pageTitle,

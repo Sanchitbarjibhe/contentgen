@@ -5,18 +5,20 @@ import { validatePaymentVerification } from "razorpay/dist/utils/razorpay-utils"
 import Stripe from "stripe";
 import { z } from "zod";
 import { AD_PRICING } from "@/lib/ad-pricing";
+import { PREMIUM_PROMPT_PACK } from "@/data/premium-prompt-pack-config";
+import { PREMIUM_1000_HOOKS_TEMPLATE } from "@/data/premium-1000-hooks-template";
 import {
   getRazorpayCredentials,
   RAZORPAY_MISSING_CREDENTIALS_MESSAGE,
 } from "@/lib/razorpay-config";
-import { PREMIUM_PROMPT_PACK } from "@/data/resources";
 import {
-  createPremiumPackEntitlementToken,
-  PREMIUM_PROMPT_PACK_COOKIE,
-  PREMIUM_PROMPT_PACK_COOKIE_MAX_AGE,
-  PREMIUM_PROMPT_PACK_PROMPTS,
-  PREMIUM_PROMPT_PACK_SLUG,
-} from "@/data/premium-prompt-pack";
+  createResourceEntitlementToken,
+  getResourceEntitlementCookieName,
+  PREMIUM_RESOURCE_COOKIE_MAX_AGE,
+} from "@/data/premium-resource-entitlements.server";
+import {
+  getPremiumResourceConfig,
+} from "@/data/premium-resources.server";
 
 export const runtime = "nodejs";
 
@@ -43,15 +45,46 @@ function isBillboardOrder(order: Orders.RazorpayOrder) {
   );
 }
 
-function isPremiumPromptPackOrder(order: Orders.RazorpayOrder) {
-  return (
-    order.status === "paid" &&
-    order.currency === PREMIUM_PROMPT_PACK.price.currency &&
-    order.receipt?.startsWith("pack-") === true &&
-    order.notes?.product === "premium-prompt-pack" &&
-    order.notes?.slug === PREMIUM_PROMPT_PACK_SLUG &&
-    Number(order.amount) === PREMIUM_PROMPT_PACK.price.amount
-  );
+function getPremiumResourceOrder(order: Orders.RazorpayOrder) {
+  const slug = order.notes?.slug;
+  const legacyCategory =
+    order.notes?.product === "premium-prompt-pack"
+      ? "prompt-packs"
+      : order.notes?.product === "premium-1000-hooks-template"
+        ? "templates"
+        : undefined;
+  const isCurrentOrder =
+    order.notes?.product === "premium-resource" &&
+    order.receipt?.startsWith("resource-") === true;
+  const isLegacyOrder =
+    (order.notes?.product === "premium-prompt-pack" &&
+      slug === PREMIUM_PROMPT_PACK.slug &&
+      order.receipt?.startsWith("pack-") === true) ||
+    (order.notes?.product === "premium-1000-hooks-template" &&
+      slug === PREMIUM_1000_HOOKS_TEMPLATE.slug &&
+      order.receipt?.startsWith("hooks-") === true);
+  const category = isCurrentOrder
+    ? order.notes?.category
+    : legacyCategory;
+  if (
+    order.status !== "paid" ||
+    (!isCurrentOrder && !isLegacyOrder) ||
+    typeof category !== "string" ||
+    typeof slug !== "string"
+  ) {
+    return null;
+  }
+
+  const config = getPremiumResourceConfig(category, slug);
+  if (
+    !config ||
+    order.currency !== config.resource.price.currency ||
+    Number(order.amount) !== config.resource.price.amount
+  ) {
+    return null;
+  }
+
+  return { category, slug };
 }
 
 export async function GET(request: NextRequest) {
@@ -185,25 +218,30 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ verified: true });
     }
 
-    if (isPremiumPromptPackOrder(order)) {
-      const expiresAt = Date.now() + PREMIUM_PROMPT_PACK_COOKIE_MAX_AGE * 1000;
-      const token = createPremiumPackEntitlementToken(
-        PREMIUM_PROMPT_PACK_SLUG,
+    const premiumResource = getPremiumResourceOrder(order);
+    if (premiumResource) {
+      const expiresAt = Date.now() + PREMIUM_RESOURCE_COOKIE_MAX_AGE * 1000;
+      const token = createResourceEntitlementToken(
+        premiumResource.slug,
         expiresAt,
         credentials.keySecret,
       );
       const response = NextResponse.json({
         verified: true,
-        product: "premium-prompt-pack",
-        prompts: PREMIUM_PROMPT_PACK_PROMPTS,
+        resourceSlug: premiumResource.slug,
+        category: premiumResource.category,
       });
-      response.cookies.set(PREMIUM_PROMPT_PACK_COOKIE, token, {
-        httpOnly: true,
-        maxAge: PREMIUM_PROMPT_PACK_COOKIE_MAX_AGE,
-        path: "/resources",
-        sameSite: "lax",
-        secure: process.env.NODE_ENV === "production",
-      });
+      response.cookies.set(
+        getResourceEntitlementCookieName(premiumResource.slug),
+        token,
+        {
+          httpOnly: true,
+          maxAge: PREMIUM_RESOURCE_COOKIE_MAX_AGE,
+          path: "/resources",
+          sameSite: "lax",
+          secure: process.env.NODE_ENV === "production",
+        },
+      );
       return response;
     }
 
