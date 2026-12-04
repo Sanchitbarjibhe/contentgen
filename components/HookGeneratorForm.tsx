@@ -13,21 +13,21 @@ import { NICHES, PLATFORMS } from "@/lib/types";
 interface HookGeneratorFormProps {
   onGenerated: (result: GenerationResult & { id: string; usage: UsageInfo; topic: string; niche: Niche; platform: Platform; createdAt: string }) => void;
   onUpgrade: () => void;
-  initialUsage?: UsageInfo;
+  usage?: UsageInfo;
+  onUsageChange: (usage: UsageInfo) => void;
   initialTopic?: string;
 }
 
 const MIN_TOPIC_LENGTH = 10;
 
-export function HookGeneratorForm({ onGenerated, onUpgrade, initialUsage, initialTopic }: HookGeneratorFormProps) {
+export function HookGeneratorForm({ onGenerated, onUpgrade, usage, onUsageChange, initialTopic }: HookGeneratorFormProps) {
   const [topic, setTopic] = useState(initialTopic ?? "");
   const [niche, setNiche] = useState<Niche>("TECH");
   const [platform, setPlatform] = useState<Platform>("SHORTS");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [usage, setUsage] = useState<UsageInfo | undefined>(initialUsage);
 
-  const isOutOfCredits = usage?.limit !== null && usage?.remaining === 0;
+  const isOutOfCredits = usage?.plan !== "PRO" && usage?.remaining === 0;
   const canSubmit = topic.trim().length >= MIN_TOPIC_LENGTH && !loading && !isOutOfCredits;
 
   async function handleSubmit(e: FormEvent) {
@@ -48,11 +48,11 @@ export function HookGeneratorForm({ onGenerated, onUpgrade, initialUsage, initia
 
       if (!res.ok) {
         setError(data.message ?? data.error ?? "Something went wrong.");
-        if (data.usage) setUsage(data.usage);
+        if (data.usage) onUsageChange(data.usage);
         return;
       }
 
-      setUsage(data.usage);
+      onUsageChange(data.usage);
       onGenerated(data);
     } catch {
       setError("Network error — check your connection and try again.");
@@ -134,14 +134,19 @@ export function HookGeneratorForm({ onGenerated, onUpgrade, initialUsage, initia
           </div>
 
           {/* Usage indicator */}
-          {usage && usage.limit !== null && (
-            <p className="text-xs text-zinc-500">
-              {usage.remaining} of {usage.limit} free generations left today.{" "}
-              <button type="button" onClick={onUpgrade} className="text-indigo-400 hover:underline">
-                Upgrade for unlimited
-              </button>
-              .
-            </p>
+          {usage && (
+            usage.plan === "PRO" ? (
+              <p className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-3 py-1.5 text-xs font-semibold text-emerald-300">
+                <Sparkles className="size-3.5" /> PRO Plan Active · Unlimited generations
+              </p>
+            ) : (
+              <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-zinc-400">
+                <span>{usage.remaining} of {usage.limit} free generations remaining</span>
+                <button type="button" onClick={onUpgrade} className="font-semibold text-indigo-400 hover:underline">
+                  Upgrade to Pro
+                </button>
+              </div>
+            )
           )}
 
           <AnimatePresence>

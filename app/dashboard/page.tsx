@@ -18,25 +18,43 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 type DashboardPageProps = {
-  searchParams: Promise<{ prompt?: string | string[] }>;
+  searchParams: Promise<{
+    prompt?: string | string[];
+    pro_payment?: string | string[];
+  }>;
 };
 
 export default async function DashboardPage({ searchParams }: DashboardPageProps) {
-  const promptParam = (await searchParams).prompt;
+  const params = await searchParams;
+  const promptParam = params.prompt;
+  const paymentParam = params.pro_payment;
   const initialPrompt = Array.isArray(promptParam)
     ? promptParam[0]
     : promptParam;
+  const paymentNotice =
+    paymentParam === "success" || paymentParam === "cancelled"
+      ? paymentParam
+      : undefined;
 
   return (
     <div className="mx-auto max-w-6xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
       <Suspense fallback={<DashboardSkeleton />}>
-        <DashboardContent initialPrompt={initialPrompt?.slice(0, 1200)} />
+        <DashboardContent
+          initialPrompt={initialPrompt?.slice(0, 1200)}
+          paymentNotice={paymentNotice}
+        />
       </Suspense>
     </div>
   );
 }
 
-async function DashboardContent({ initialPrompt }: { initialPrompt?: string }) {
+async function DashboardContent({
+  initialPrompt,
+  paymentNotice,
+}: {
+  initialPrompt?: string;
+  paymentNotice?: "success" | "cancelled";
+}) {
   const userId = await getAnonId();
   const usageRecord = await getOrCreateUsage(userId);
   const usage = usageSnapshot(usageRecord.freeCreditsLeft, usageRecord.isPremium);
@@ -71,13 +89,14 @@ async function DashboardContent({ initialPrompt }: { initialPrompt?: string }) {
           <p className="mt-1 text-sm text-zinc-500">Your private dashboard is ready. No account required.</p>
         </div>
         <Badge tone={usageRecord.isPremium ? "indigo" : "neutral"} className="px-3 py-1.5 text-sm">
-          {usageRecord.isPremium ? "Premium" : "Free plan"}
+          {usageRecord.isPremium ? "PRO Plan Active" : "Free plan"}
         </Badge>
       </div>
 
       <DashboardWorkspace
         initialUsage={usage}
         initialPrompt={initialPrompt}
+        paymentNotice={paymentNotice}
         initialRecent={recentGenerations.map((generation): RecentGeneration => ({
           id: generation.id,
           topic: generation.topic,

@@ -8,11 +8,21 @@ import {
   type AdGateway,
 } from "@/lib/ad-pricing";
 import {
+  ANON_COOKIE_MAX_AGE,
+  ANON_ID_COOKIE,
+  getOrCreateUsage,
+  newAnonId,
+} from "@/lib/anonymous";
+import {
   getRazorpayCredentials,
   isRazorpayAuthenticationError,
   RAZORPAY_MISSING_CREDENTIALS_MESSAGE,
 } from "@/lib/razorpay-config";
 import { getPremiumResourceConfig } from "@/data/premium-resources.server";
+import {
+  PRO_MONTHLY_AMOUNT_PAISE,
+  PRO_MONTHLY_AMOUNT_USD_CENTS,
+} from "@/lib/plan-pricing";
 
 export const runtime = "nodejs";
 
@@ -35,7 +45,18 @@ const PremiumResourceRequestSchema = z
   })
   .strict();
 
-const RequestSchema = z.union([AdRequestSchema, PremiumResourceRequestSchema]);
+const ProPlanRequestSchema = z
+  .object({
+    product: z.literal("pro-plan"),
+    country: z.enum(["IN", "US"]).optional(),
+  })
+  .strict();
+
+const RequestSchema = z.union([
+  AdRequestSchema,
+  PremiumResourceRequestSchema,
+  ProPlanRequestSchema,
+]);
 
 const EURO_COUNTRIES = new Set([
   "AT",
@@ -129,6 +150,132 @@ async function createPremiumResourceOrder(category: string, slug: string) {
   }
 }
 
+async function createProPlanCheckout(request: NextRequest, country: "IN" | "US") {
+  const existingUserId = request.cookies.get(ANON_ID_COOKIE)?.value;
+  const userId = existingUserId ?? newAnonId();
+  const usage = await getOrCreateUsage(userId);
+  if (usage.isPremium) {
+    return errorResponse("Pro is already active for this browser.", 409);
+  }
+
+  if (country === "US") {
+    const secretKey = process.env.STRIPE_SECRET_KEY;
+    if (!secretKey) {
+      return errorResponse("Stripe checkout is not configured on this server.", 503);
+    }
+
+    let origin: string;
+    try {
+      const configuredOrigin = new URL(
+        process.env.NEXT_PUBLIC_APP_URL ?? request.nextUrl.origin,
+      );
+      if (
+        configuredOrigin.protocol !== "https:" &&
+        configuredOrigin.hostname !== "localhost"
+      ) {
+        return errorResponse("The checkout return URL must use HTTPS.", 503);
+      }
+      origin = configuredOrigin.origin;
+    } catch {
+      return errorResponse("Checkout return URL is not configured correctly.", 503);
+    }
+
+    try {
+      const stripe = new Stripe(secretKey);
+      const session = await stripe.checkout.sessions.create({
+        mode: "payment",
+        client_reference_id: userId,
+        line_items: [
+          {
+            quantity: 1,
+            price_data: {
+              currency: "usd",
+              unit_amount: PRO_MONTHLY_AMOUNT_USD_CENTS,
+              product_data: {
+                name: "HookTos AI Pro · 1 month",
+                description: "One month of Pro access. Does not automatically renew.",
+              },
+            },
+          },
+        ],
+        success_url: `${origin}/api/verify-checkout?provider=stripe&session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${origin}/dashboard?pro_payment=cancelled`,
+        metadata: { product: "pro-plan", anonId: userId },
+      });
+
+      if (!session.url) {
+        console.error("[pro checkout] Stripe did not return a hosted checkout URL.");
+        return errorResponse("Unable to initialize Stripe checkout.", 502);
+      }
+
+      const response = NextResponse.json({ gateway: "stripe", url: session.url });
+      if (!existingUserId) {
+        response.cookies.set({
+          name: ANON_ID_COOKIE,
+          value: userId,
+          httpOnly: true,
+          secure: process.env.NODE_ENV === "production",
+          sameSite: "lax",
+          maxAge: ANON_COOKIE_MAX_AGE,
+          path: "/",
+        });
+      }
+      return response;
+    } catch (error) {
+      console.error("[pro checkout] Stripe checkout creation failed:", error);
+      return errorResponse("Unable to start Stripe checkout. Please try again.", 502);
+    }
+  }
+
+  const credentials = getRazorpayCredentials();
+  if (!credentials) {
+    return errorResponse(RAZORPAY_MISSING_CREDENTIALS_MESSAGE, 500);
+  }
+
+  try {
+    const order = await new Razorpay({
+      key_id: credentials.keyId,
+      key_secret: credentials.keySecret,
+    }).orders.create({
+      amount: PRO_MONTHLY_AMOUNT_PAISE,
+      currency: "INR",
+      receipt: `pro-${Date.now()}`,
+      notes: {
+        product: "pro-plan",
+        anonId: userId,
+      },
+    });
+    const response = NextResponse.json({
+      gateway: "razorpay",
+      orderId: order.id,
+      amount: order.amount,
+      currency: order.currency,
+      keyId: credentials.keyId,
+    });
+    if (!existingUserId) {
+      response.cookies.set({
+        name: ANON_ID_COOKIE,
+        value: userId,
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        maxAge: ANON_COOKIE_MAX_AGE,
+        path: "/",
+      });
+    }
+    return response;
+  } catch (error) {
+    console.error("[pro checkout] Razorpay order creation failed:", error);
+    if (isRazorpayAuthenticationError(error)) {
+      return errorResponse(
+        "Razorpay authentication failed. Check the server credentials.",
+        401,
+      );
+    }
+    return errorResponse("Unable to start Pro checkout. Please try again.", 502);
+  }
+}
+
 export async function POST(request: NextRequest) {
   const originHeader = request.headers.get("origin");
   if (originHeader) {
@@ -148,6 +295,10 @@ export async function POST(request: NextRequest) {
   }
 
   if ("product" in parsed.data) {
+    if (parsed.data.product === "pro-plan") {
+      const country = parsed.data.country ?? detectCountry(request);
+      return createProPlanCheckout(request, country === "IN" ? "IN" : "US");
+    }
     return createPremiumResourceOrder(
       parsed.data.category,
       parsed.data.resourceSlug,

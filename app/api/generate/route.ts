@@ -141,10 +141,21 @@ async function reserveCredit(userId: string) {
             create: { userId },
         });
 
-        if (!record.isPremium && Date.now() - record.lastResetDate.getTime() >= 24 * 60 * 60 * 1000) {
+        const now = new Date();
+        if (record.isPremium && record.premiumExpiresAt && record.premiumExpiresAt <= now) {
             record = await tx.userUsage.update({
                 where: { id: record.id },
-                data: { freeCreditsLeft: FREE_CREDITS, lastResetDate: new Date() },
+                data: {
+                    isPremium: false,
+                    premiumExpiresAt: null,
+                    freeCreditsLeft: FREE_CREDITS,
+                    lastResetDate: now,
+                },
+            });
+        } else if (!record.isPremium && now.getTime() - record.lastResetDate.getTime() >= 24 * 60 * 60 * 1000) {
+            record = await tx.userUsage.update({
+                where: { id: record.id },
+                data: { freeCreditsLeft: FREE_CREDITS, lastResetDate: now },
             });
         }
 
