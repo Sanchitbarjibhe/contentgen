@@ -123,4 +123,12 @@ export const BlogPosts = [
         readTime: '7 min read',
         category: 'Analytics',
     },
+    {
+        slug: 'top-content-creator-ai-tools-to-supercharge-your-workflow-2026',
+        title: 'Top Content Creator AI Tools to Supercharge Your Workflow in 2026',
+        description: 'Discover the best AI tools for content creators in 2026. Learn how HookTos AI, Claude, Jasper, and Descript help creators scale short-form video, writing, and video editing.',
+        date: '2026-09-30',
+        readTime: '9 min read',
+        category: 'Tools & Resources'
+    }
 ];
