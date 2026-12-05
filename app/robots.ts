@@ -19,6 +19,7 @@ import { SITE } from '@/lib/seo/config';
 const PRIVATE_PATHS = [
   '/api/',
   '/admin',
+  '/dashboard',
   '/account',
   '/sign-in',
   '/sign-up',

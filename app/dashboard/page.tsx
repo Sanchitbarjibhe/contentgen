@@ -12,7 +12,11 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/dashboard" },
-  robots: { index: false, follow: true },
+  robots: {
+    index: false,
+    follow: false,
+    googleBot: { index: false, follow: false },
+  },
 };
 
 export const dynamic = "force-dynamic";
