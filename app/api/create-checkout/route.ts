@@ -14,9 +14,10 @@ import {
   newAnonId,
 } from "@/lib/anonymous";
 import {
+  getRazorpayCredentialsError,
   getRazorpayCredentials,
   isRazorpayAuthenticationError,
-  RAZORPAY_MISSING_CREDENTIALS_MESSAGE,
+  RAZORPAY_AUTHENTICATION_ERROR_MESSAGE,
 } from "@/lib/razorpay-config";
 import { getPremiumResourceConfig } from "@/data/premium-resources.server";
 import {
@@ -110,7 +111,10 @@ async function createPremiumResourceOrder(category: string, slug: string) {
 
   const credentials = getRazorpayCredentials();
   if (!credentials) {
-    return errorResponse(RAZORPAY_MISSING_CREDENTIALS_MESSAGE, 500);
+    return errorResponse(
+      getRazorpayCredentialsError() ?? "Razorpay credentials are unavailable.",
+      500,
+    );
   }
 
   if (config.resource.price.amount < 100) {
@@ -142,11 +146,11 @@ async function createPremiumResourceOrder(category: string, slug: string) {
     console.error(`[premium resource] Razorpay order creation failed for ${slug}:`, error);
     if (isRazorpayAuthenticationError(error)) {
       return errorResponse(
-        "Razorpay authentication failed. Check the server credentials.",
+        RAZORPAY_AUTHENTICATION_ERROR_MESSAGE,
         401,
       );
     }
-    return errorResponse("Unable to start checkout. Please try again.", 502);
+    return errorResponse("Unable to start checkout. Please try again.", 500);
   }
 }
 
@@ -229,7 +233,10 @@ async function createProPlanCheckout(request: NextRequest, country: "IN" | "US")
 
   const credentials = getRazorpayCredentials();
   if (!credentials) {
-    return errorResponse(RAZORPAY_MISSING_CREDENTIALS_MESSAGE, 500);
+    return errorResponse(
+      getRazorpayCredentialsError() ?? "Razorpay credentials are unavailable.",
+      500,
+    );
   }
 
   try {
@@ -268,11 +275,11 @@ async function createProPlanCheckout(request: NextRequest, country: "IN" | "US")
     console.error("[pro checkout] Razorpay order creation failed:", error);
     if (isRazorpayAuthenticationError(error)) {
       return errorResponse(
-        "Razorpay authentication failed. Check the server credentials.",
+        RAZORPAY_AUTHENTICATION_ERROR_MESSAGE,
         401,
       );
     }
-    return errorResponse("Unable to start Pro checkout. Please try again.", 502);
+    return errorResponse("Unable to start Pro checkout. Please try again.", 500);
   }
 }
 
@@ -395,7 +402,10 @@ export async function POST(request: NextRequest) {
 
     const credentials = getRazorpayCredentials();
     if (!credentials) {
-      return errorResponse(RAZORPAY_MISSING_CREDENTIALS_MESSAGE, 500);
+      return errorResponse(
+        getRazorpayCredentialsError() ?? "Razorpay credentials are unavailable.",
+        500,
+      );
     }
 
     const razorpay = new Razorpay({
@@ -425,10 +435,13 @@ export async function POST(request: NextRequest) {
     console.error(`[ad checkout] ${gateway} checkout creation failed:`, error);
     if (gateway === "razorpay" && isRazorpayAuthenticationError(error)) {
       return errorResponse(
-        "Razorpay authentication failed. Check the server credentials.",
+        RAZORPAY_AUTHENTICATION_ERROR_MESSAGE,
         401,
       );
     }
-    return errorResponse("Unable to start checkout. Please try again.", 502);
+    return errorResponse(
+      "Unable to start checkout. Please try again.",
+      gateway === "razorpay" ? 500 : 502,
+    );
   }
 }

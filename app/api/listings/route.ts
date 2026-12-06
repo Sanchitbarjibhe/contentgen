@@ -6,9 +6,10 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { FREE_LISTING_CAPACITY } from "@/lib/marketplace-listings";
 import {
+  getRazorpayCredentialsError,
   getRazorpayCredentials,
   isRazorpayAuthenticationError,
-  RAZORPAY_MISSING_CREDENTIALS_MESSAGE,
+  RAZORPAY_AUTHENTICATION_ERROR_MESSAGE,
 } from "@/lib/razorpay-config";
 
 export const runtime = "nodejs";
@@ -289,7 +290,10 @@ export async function POST(request: NextRequest) {
 
     const credentials = getRazorpayCredentials();
     if (!credentials) {
-      return errorResponse(RAZORPAY_MISSING_CREDENTIALS_MESSAGE, 500);
+      return errorResponse(
+        getRazorpayCredentialsError() ?? "Razorpay credentials are unavailable.",
+        500,
+      );
     }
 
     const order = await new Razorpay({
@@ -320,10 +324,13 @@ export async function POST(request: NextRequest) {
     console.error(`[business listing] ${gateway} checkout creation failed:`, error);
     if (gateway === "razorpay" && isRazorpayAuthenticationError(error)) {
       return errorResponse(
-        "Razorpay authentication failed. Check the server credentials.",
+        RAZORPAY_AUTHENTICATION_ERROR_MESSAGE,
         401,
       );
     }
-    return errorResponse("Unable to start checkout. Please try again.", 502);
+    return errorResponse(
+      "Unable to start checkout. Please try again.",
+      gateway === "razorpay" ? 500 : 502,
+    );
   }
 }

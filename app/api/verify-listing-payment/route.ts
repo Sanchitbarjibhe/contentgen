@@ -2,13 +2,15 @@ import { Prisma } from "@prisma/client";
 import { NextRequest, NextResponse } from "next/server";
 import Razorpay from "razorpay";
 import type { Orders } from "razorpay/dist/types/orders";
-import { validatePaymentVerification } from "razorpay/dist/utils/razorpay-utils";
 import Stripe from "stripe";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import {
+  getRazorpayCredentialsError,
   getRazorpayCredentials,
-  RAZORPAY_MISSING_CREDENTIALS_MESSAGE,
+  isRazorpayAuthenticationError,
+  RAZORPAY_AUTHENTICATION_ERROR_MESSAGE,
+  verifyRazorpayPaymentSignature,
 } from "@/lib/razorpay-config";
 
 export const runtime = "nodejs";
@@ -200,7 +202,11 @@ export async function POST(request: NextRequest) {
   const credentials = getRazorpayCredentials();
   if (!credentials) {
     return NextResponse.json(
-      { error: RAZORPAY_MISSING_CREDENTIALS_MESSAGE },
+      {
+        error:
+          getRazorpayCredentialsError() ??
+          "Razorpay credentials are unavailable.",
+      },
       { status: 500 },
     );
   }
@@ -224,11 +230,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "The listing payment order is invalid." }, { status: 400 });
     }
 
-    const signatureIsValid = validatePaymentVerification(
-      {
-        order_id: parsed.data.razorpay_order_id,
-        payment_id: parsed.data.razorpay_payment_id,
-      },
+    const signatureIsValid = verifyRazorpayPaymentSignature(
+      parsed.data.razorpay_order_id,
+      parsed.data.razorpay_payment_id,
       parsed.data.razorpay_signature,
       credentials.keySecret,
     );
@@ -263,6 +267,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ verified: true, slug: listing.slug });
   } catch (error) {
     console.error("[business listing] Razorpay payment verification failed:", error);
+    if (isRazorpayAuthenticationError(error)) {
+      return NextResponse.json(
+        { error: RAZORPAY_AUTHENTICATION_ERROR_MESSAGE },
+        { status: 401 },
+      );
+    }
     return NextResponse.json(
       { error: "Unable to verify payment. Please contact support if you were charged." },
       { status: 502 },

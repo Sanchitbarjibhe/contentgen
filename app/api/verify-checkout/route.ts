@@ -1,16 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { Prisma } from "@prisma/client";
 import Razorpay from "razorpay";
 import type { Orders } from "razorpay/dist/types/orders";
-import { validatePaymentVerification } from "razorpay/dist/utils/razorpay-utils";
 import Stripe from "stripe";
 import { z } from "zod";
 import { AD_PRICING } from "@/lib/ad-pricing";
 import { prisma } from "@/lib/prisma";
-import {
-  ANON_ID_COOKIE,
-  FREE_CREDITS,
-} from "@/lib/anonymous";
+import { ANON_ID_COOKIE } from "@/lib/anonymous";
+import { applyPlanPayment } from "@/lib/plan-payments.server";
 import {
   PRO_MONTHLY_AMOUNT_PAISE,
   PRO_MONTHLY_AMOUNT_USD_CENTS,
@@ -18,8 +14,11 @@ import {
 import { PREMIUM_PROMPT_PACK } from "@/data/premium-prompt-pack-config";
 import { PREMIUM_1000_HOOKS_TEMPLATE } from "@/data/premium-1000-hooks-template";
 import {
+  getRazorpayCredentialsError,
   getRazorpayCredentials,
-  RAZORPAY_MISSING_CREDENTIALS_MESSAGE,
+  isRazorpayAuthenticationError,
+  RAZORPAY_AUTHENTICATION_ERROR_MESSAGE,
+  verifyRazorpayPaymentSignature,
 } from "@/lib/razorpay-config";
 import {
   createResourceEntitlementToken,
@@ -113,86 +112,6 @@ function getProPlanOrder(order: Orders.RazorpayOrder, anonId: string | undefined
   return { anonId };
 }
 
-function addOneMonth(date: Date) {
-  const expiresAt = new Date(date);
-  const day = expiresAt.getUTCDate();
-  expiresAt.setUTCDate(1);
-  expiresAt.setUTCMonth(expiresAt.getUTCMonth() + 1);
-  const lastDay = new Date(Date.UTC(
-    expiresAt.getUTCFullYear(),
-    expiresAt.getUTCMonth() + 1,
-    0,
-  )).getUTCDate();
-  expiresAt.setUTCDate(Math.min(day, lastDay));
-  return expiresAt;
-}
-
-function isUniqueConstraintError(error: unknown): boolean {
-  return (
-    error instanceof Prisma.PrismaClientKnownRequestError &&
-    error.code === "P2002"
-  );
-}
-
-async function verifiedPlanPayment(
-  userId: string,
-  orderId: string,
-  paymentId: string,
-  now: Date,
-) {
-  const existing = await prisma.planPayment.findUnique({
-    where: { razorpayPaymentId: paymentId },
-  });
-  if (existing) {
-    if (existing.userId !== userId || existing.razorpayOrderId !== orderId) {
-      return null;
-    }
-    return existing.expiresAt;
-  }
-
-  const expiresAt = addOneMonth(now);
-  try {
-    await prisma.$transaction(async (tx) => {
-      await tx.planPayment.create({
-        data: {
-          userId,
-          razorpayOrderId: orderId,
-          razorpayPaymentId: paymentId,
-          expiresAt,
-        },
-      });
-      await tx.userUsage.upsert({
-        where: { userId },
-        create: {
-          userId,
-          isPremium: true,
-          premiumExpiresAt: expiresAt,
-        },
-        update: {
-          isPremium: true,
-          premiumExpiresAt: expiresAt,
-          freeCreditsLeft: FREE_CREDITS,
-          lastResetDate: now,
-        },
-      });
-    });
-    return expiresAt;
-  } catch (error) {
-    if (!isUniqueConstraintError(error)) throw error;
-
-    const duplicate = await prisma.planPayment.findUnique({
-      where: { razorpayPaymentId: paymentId },
-    });
-    if (
-      duplicate?.userId === userId &&
-      duplicate.razorpayOrderId === orderId
-    ) {
-      return duplicate.expiresAt;
-    }
-    return null;
-  }
-}
-
 export async function GET(request: NextRequest) {
   const provider = request.nextUrl.searchParams.get("provider");
   const stripeSessionId = request.nextUrl.searchParams.get("session_id");
@@ -233,7 +152,7 @@ export async function GET(request: NextRequest) {
           );
         }
 
-        const expiresAt = await verifiedPlanPayment(
+        const expiresAt = await applyPlanPayment(
           anonId,
           session.id,
           paymentId,
@@ -273,7 +192,11 @@ export async function GET(request: NextRequest) {
       const credentials = getRazorpayCredentials();
       if (!credentials) {
         return NextResponse.json(
-          { error: RAZORPAY_MISSING_CREDENTIALS_MESSAGE },
+          {
+            error:
+              getRazorpayCredentialsError() ??
+              "Razorpay credentials are unavailable.",
+          },
           { status: 500 },
         );
       }
@@ -291,6 +214,12 @@ export async function GET(request: NextRequest) {
     );
   } catch (error) {
     console.error("[ad checkout] unable to confirm checkout return:", error);
+    if (provider === "razorpay" && isRazorpayAuthenticationError(error)) {
+      return NextResponse.json(
+        { error: RAZORPAY_AUTHENTICATION_ERROR_MESSAGE },
+        { status: 401 },
+      );
+    }
     return NextResponse.json(
       { error: "Unable to confirm payment status. Please refresh or contact support." },
       { status: 502 },
@@ -322,17 +251,19 @@ export async function POST(request: NextRequest) {
   const credentials = getRazorpayCredentials();
   if (!credentials) {
     return NextResponse.json(
-      { error: RAZORPAY_MISSING_CREDENTIALS_MESSAGE },
+      {
+        error:
+          getRazorpayCredentialsError() ??
+          "Razorpay credentials are unavailable.",
+      },
       { status: 500 },
     );
   }
 
   try {
-    const isValid = validatePaymentVerification(
-      {
-        order_id: parsed.data.razorpay_order_id,
-        payment_id: parsed.data.razorpay_payment_id,
-      },
+    const isValid = verifyRazorpayPaymentSignature(
+      parsed.data.razorpay_order_id,
+      parsed.data.razorpay_payment_id,
       parsed.data.razorpay_signature,
       credentials.keySecret,
     );
@@ -395,7 +326,7 @@ export async function POST(request: NextRequest) {
     const anonId = request.cookies.get(ANON_ID_COOKIE)?.value;
     const proPlan = getProPlanOrder(order, anonId);
     if (proPlan) {
-      const expiresAt = await verifiedPlanPayment(
+      const expiresAt = await applyPlanPayment(
         proPlan.anonId,
         order.id,
         payment.id,
@@ -420,6 +351,12 @@ export async function POST(request: NextRequest) {
     );
   } catch (error) {
     console.error("[ad checkout] Razorpay payment verification failed:", error);
+    if (isRazorpayAuthenticationError(error)) {
+      return NextResponse.json(
+        { error: RAZORPAY_AUTHENTICATION_ERROR_MESSAGE },
+        { status: 401 },
+      );
+    }
     return NextResponse.json(
       { error: "Unable to verify payment. Please contact support if you were charged." },
       { status: 502 },
