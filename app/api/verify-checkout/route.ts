@@ -29,6 +29,7 @@ import {
 import {
   getPremiumResourceConfig,
 } from "@/data/premium-resources.server";
+import { readServerEnv } from "@/lib/server-env";
 
 export const runtime = "nodejs";
 
@@ -128,7 +129,7 @@ export async function GET(request: NextRequest) {
 
   try {
     if (provider === "stripe" && stripeSessionId) {
-      const secretKey = process.env.STRIPE_SECRET_KEY;
+      const secretKey = readServerEnv("STRIPE_SECRET_KEY");
       if (!secretKey) {
         return NextResponse.json(
           { error: "Stripe payment verification is not configured." },

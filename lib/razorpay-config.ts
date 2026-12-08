@@ -1,5 +1,6 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { readServerEnv } from "@/lib/server-env";
 
 export const RAZORPAY_MISSING_CREDENTIALS_MESSAGE =
   "Razorpay server credentials are missing. Configure RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET; never expose the secret with a NEXT_PUBLIC_ variable.";
@@ -14,28 +15,13 @@ function isValidRazorpayKeyId(keyId: string) {
   return /^rzp_(test|live)_[A-Za-z0-9]+$/.test(keyId);
 }
 
-function readCredential(name: string) {
-  const value = process.env[name]?.trim();
-  if (!value) return undefined;
-
-  const quote = value[0];
-  if (
-    (quote === "\"" || quote === "'") &&
-    value[value.length - 1] === quote
-  ) {
-    return value.slice(1, -1).trim() || undefined;
-  }
-
-  return value;
-}
-
 export function getRazorpayCredentialsError() {
-  const keyId = readCredential("RAZORPAY_KEY_ID");
-  const keySecret = readCredential("RAZORPAY_KEY_SECRET");
+  const keyId = readServerEnv("RAZORPAY_KEY_ID");
+  const keySecret = readServerEnv("RAZORPAY_KEY_SECRET");
 
   if (!keyId || !keySecret) return RAZORPAY_MISSING_CREDENTIALS_MESSAGE;
 
-  const publicKeyId = readCredential("NEXT_PUBLIC_RAZORPAY_KEY_ID");
+  const publicKeyId = readServerEnv("NEXT_PUBLIC_RAZORPAY_KEY_ID");
   if (
     !isValidRazorpayKeyId(keyId) ||
     (publicKeyId &&
@@ -48,8 +34,8 @@ export function getRazorpayCredentialsError() {
 }
 
 export function getRazorpayCredentials() {
-  const keyId = readCredential("RAZORPAY_KEY_ID");
-  const keySecret = readCredential("RAZORPAY_KEY_SECRET");
+  const keyId = readServerEnv("RAZORPAY_KEY_ID");
+  const keySecret = readServerEnv("RAZORPAY_KEY_SECRET");
 
   if (!keyId || !keySecret || getRazorpayCredentialsError()) return null;
   return { keyId, keySecret };

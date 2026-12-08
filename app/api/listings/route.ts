@@ -11,6 +11,7 @@ import {
   isRazorpayAuthenticationError,
   RAZORPAY_AUTHENTICATION_ERROR_MESSAGE,
 } from "@/lib/razorpay-config";
+import { readServerEnv } from "@/lib/server-env";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -213,7 +214,8 @@ export async function POST(request: NextRequest) {
   const currency = gateway === "razorpay" ? "INR" : "USD";
   const amount =
     gateway === "razorpay" ? INR_LISTING_PRICE_PAISE : USD_LISTING_PRICE_CENTS;
-  const configuredOrigin = process.env.NEXT_PUBLIC_APP_URL ?? request.nextUrl.origin;
+  const configuredOrigin =
+    readServerEnv("NEXT_PUBLIC_APP_URL") ?? request.nextUrl.origin;
 
   let origin: string;
   try {
@@ -241,7 +243,7 @@ export async function POST(request: NextRequest) {
     });
 
     if (gateway === "stripe") {
-      const secretKey = process.env.STRIPE_SECRET_KEY;
+      const secretKey = readServerEnv("STRIPE_SECRET_KEY");
       if (!secretKey) {
         return errorResponse("Stripe checkout is not configured on this server.", 503);
       }

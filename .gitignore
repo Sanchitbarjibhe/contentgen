@@ -27,6 +27,7 @@ build/
 *.env
 *.env.*
 !.env.example
+!.env.beta.example
 
 # Debug logs
 npm-debug.log*
@@ -111,3 +112,4 @@ next-env.d.ts
 
 todos
 .vercel
+!.env.beta.example

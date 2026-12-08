@@ -12,6 +12,7 @@ import {
   RAZORPAY_AUTHENTICATION_ERROR_MESSAGE,
   verifyRazorpayPaymentSignature,
 } from "@/lib/razorpay-config";
+import { readServerEnv } from "@/lib/server-env";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -134,7 +135,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Checkout session is required." }, { status: 400 });
   }
 
-  const secretKey = process.env.STRIPE_SECRET_KEY;
+  const secretKey = readServerEnv("STRIPE_SECRET_KEY");
   if (!secretKey) {
     return NextResponse.json(
       { error: "Stripe payment verification is not configured." },

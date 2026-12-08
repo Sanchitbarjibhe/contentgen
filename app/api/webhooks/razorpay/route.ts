@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { applyPlanPayment } from "@/lib/plan-payments.server";
 import { PRO_MONTHLY_AMOUNT_PAISE } from "@/lib/plan-pricing";
 import { isLiveOneRupeeTestEnabled } from "@/lib/live-payment-test.server";
+import { readServerEnv } from "@/lib/server-env";
 
 export const runtime = "nodejs";
 
@@ -84,7 +85,7 @@ function isProPlanPayment(
 export async function POST(request: NextRequest) {
   const body = await request.text();
   const signature = request.headers.get("x-razorpay-signature")?.trim();
-  const secret = process.env.RAZORPAY_WEBHOOK_SECRET?.trim();
+  const secret = readServerEnv("RAZORPAY_WEBHOOK_SECRET");
 
   if (!signature || !secret || !verifyWebhookSignature(body, signature, secret)) {
     return NextResponse.json({ error: "Invalid webhook signature." }, { status: 400 });

@@ -25,6 +25,7 @@ import {
   PRO_MONTHLY_AMOUNT_USD_CENTS,
 } from "@/lib/plan-pricing";
 import { isLiveOneRupeeTestEnabled } from "@/lib/live-payment-test.server";
+import { readServerEnv } from "@/lib/server-env";
 
 const ONE_RUPEE_TEST_AMOUNT_PAISE = 100;
 
@@ -178,7 +179,7 @@ async function createProPlanCheckout(
   }
 
   if (country === "US") {
-    const secretKey = process.env.STRIPE_SECRET_KEY;
+    const secretKey = readServerEnv("STRIPE_SECRET_KEY");
     if (!secretKey) {
       return errorResponse("Stripe checkout is not configured on this server.", 503);
     }
@@ -186,7 +187,7 @@ async function createProPlanCheckout(
     let origin: string;
     try {
       const configuredOrigin = new URL(
-        process.env.NEXT_PUBLIC_APP_URL ?? request.nextUrl.origin,
+        readServerEnv("NEXT_PUBLIC_APP_URL") ?? request.nextUrl.origin,
       );
       if (
         configuredOrigin.protocol !== "https:" &&
@@ -365,7 +366,7 @@ export async function POST(request: NextRequest) {
   let origin: string;
   try {
     const configuredOrigin = new URL(
-      process.env.NEXT_PUBLIC_APP_URL ?? request.nextUrl.origin,
+      readServerEnv("NEXT_PUBLIC_APP_URL") ?? request.nextUrl.origin,
     );
     if (
       configuredOrigin.protocol !== "https:" &&
@@ -380,7 +381,7 @@ export async function POST(request: NextRequest) {
 
   try {
     if (gateway === "stripe") {
-      const secretKey = process.env.STRIPE_SECRET_KEY;
+      const secretKey = readServerEnv("STRIPE_SECRET_KEY");
       if (!secretKey) {
         return errorResponse("Stripe checkout is not configured on this server.", 503);
       }

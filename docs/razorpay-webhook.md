@@ -7,9 +7,11 @@ It only applies captured HookTos Pro payments, using the same payment ledger and
 ## Configure Razorpay
 
 1. In Razorpay Dashboard, open **Account & Settings → Webhooks** and add a webhook.
-2. Set the webhook URL to `https://<your-production-domain>/api/webhooks/razorpay`.
-   For local testing, expose the local development server through a secure tunnel
-   and use that HTTPS URL with the same route.
+2. Set the webhook URL to
+   `https://<your-production-domain>/api/webhooks/razorpay`. For beta, register
+   the beta domain as a separate webhook endpoint and use its own signing secret.
+   For local testing, expose the local development server through a secure
+   tunnel and use that HTTPS URL with the same route.
 3. Subscribe to `payment.captured` and `order.paid`. Other events are acknowledged
    and ignored.
 4. Set a webhook secret in the Dashboard. This secret is separate from the Razorpay
