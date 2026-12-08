@@ -2,10 +2,16 @@ import { Prisma } from "@prisma/client";
 import { NextRequest, NextResponse } from "next/server";
 import Razorpay from "razorpay";
 import type { Orders } from "razorpay/dist/types/orders";
-import { validatePaymentVerification } from "razorpay/dist/utils/razorpay-utils";
 import Stripe from "stripe";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import {
+  getRazorpayCredentialsError,
+  getRazorpayCredentials,
+  isRazorpayAuthenticationError,
+  RAZORPAY_AUTHENTICATION_ERROR_MESSAGE,
+  verifyRazorpayPaymentSignature,
+} from "@/lib/razorpay-config";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -193,12 +199,15 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid Razorpay payment details." }, { status: 400 });
   }
 
-  const keyId = process.env.RAZORPAY_KEY_ID;
-  const keySecret = process.env.RAZORPAY_SECRET_KEY;
-  if (!keyId || !keySecret) {
+  const credentials = getRazorpayCredentials();
+  if (!credentials) {
     return NextResponse.json(
-      { error: "Razorpay payment verification is not configured." },
-      { status: 503 },
+      {
+        error:
+          getRazorpayCredentialsError() ??
+          "Razorpay credentials are unavailable.",
+      },
+      { status: 500 },
     );
   }
 
@@ -221,19 +230,20 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "The listing payment order is invalid." }, { status: 400 });
     }
 
-    const signatureIsValid = validatePaymentVerification(
-      {
-        order_id: parsed.data.razorpay_order_id,
-        payment_id: parsed.data.razorpay_payment_id,
-      },
+    const signatureIsValid = verifyRazorpayPaymentSignature(
+      parsed.data.razorpay_order_id,
+      parsed.data.razorpay_payment_id,
       parsed.data.razorpay_signature,
-      keySecret,
+      credentials.keySecret,
     );
     if (!signatureIsValid) {
       return NextResponse.json({ error: "Razorpay payment signature is invalid." }, { status: 400 });
     }
 
-    const razorpay = new Razorpay({ key_id: keyId, key_secret: keySecret });
+    const razorpay = new Razorpay({
+      key_id: credentials.keyId,
+      key_secret: credentials.keySecret,
+    });
     const [payment, order] = await Promise.all([
       razorpay.payments.fetch(parsed.data.razorpay_payment_id),
       razorpay.orders.fetch(parsed.data.razorpay_order_id),
@@ -257,6 +267,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ verified: true, slug: listing.slug });
   } catch (error) {
     console.error("[business listing] Razorpay payment verification failed:", error);
+    if (isRazorpayAuthenticationError(error)) {
+      return NextResponse.json(
+        { error: RAZORPAY_AUTHENTICATION_ERROR_MESSAGE },
+        { status: 401 },
+      );
+    }
     return NextResponse.json(
       { error: "Unable to verify payment. Please contact support if you were charged." },
       { status: 502 },

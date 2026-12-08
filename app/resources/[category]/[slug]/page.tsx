@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Check, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Crown, Sparkles } from "lucide-react";
 import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
 import {
@@ -8,6 +8,8 @@ import {
   getResource,
   type ResourceCardData,
 } from "@/data/resources";
+import { PREMIUM_1000_HOOKS_TEMPLATE } from "@/data/premium-1000-hooks-template";
+import { PREMIUM_PROMPT_PACK } from "@/data/premium-prompt-pack-config";
 import { nicheResources as nicheSpecificResources } from "@/data/niche-resources";
 import { buildMetadata } from "@/lib/seo/metadata";
 import JsonLd from "@/components/seo/JsonLd";
@@ -16,12 +18,19 @@ import ResourceDetailActions from "@/components/resources/ResourceDetailActions"
 import ResourceEarlyAccessForm from "@/components/resources/ResourceEarlyAccessForm";
 import ResourceLikeButton from "@/components/resources/ResourceLikeButton";
 import ResourceShareButton from "@/components/resources/ResourceShareButton";
+import PremiumResourceCheckout from "@/components/resources/PremiumResourceCheckout";
+import HooksTemplateBrowser from "@/components/resources/HooksTemplateBrowser";
+import { HOOK_TEMPLATE_RECORDS } from "@/data/1000-hooks-template";
+import {
+  PREMIUM_PROMPT_PACK_PROMPTS,
+} from "@/data/premium-prompt-pack";
 import {
   fromCreatorResourceRow,
   isResourceVisitorKey,
   RESOURCE_VISITOR_COOKIE,
 } from "@/lib/creator-resources";
 import { prisma } from "@/lib/prisma";
+import { isPremiumResourceUnlockedForRequest } from "@/data/premium-resources.server";
 
 type PageProps = {
   params: Promise<{ category: string; slug: string }>;
@@ -43,6 +52,16 @@ async function loadResource(
   slug: string,
   includeVisitorLike: boolean,
 ): Promise<ResourceCardData | undefined> {
+  const staticResource = getStaticResource(category, slug);
+  if (
+    staticResource?.premium &&
+    (staticResource.category === "prompt-packs" ||
+      staticResource.category === "templates" ||
+      staticResource.category === "swipe-files")
+  ) {
+    return staticResource;
+  }
+
   try {
     const row = await prisma.creatorResource.findUnique({ where: { slug } });
     if (row && row.category === category) {
@@ -104,6 +123,22 @@ export default async function ResourceDetailPage({ params }: PageProps) {
 
   const categoryLabel = RESOURCE_CATEGORY_LABELS[resource.category];
   const resourceUrl = `/resources/${resource.category}/${resource.slug}`;
+  const isPremium = Boolean(resource.premium && resource.price);
+  const isUnlocked = isPremium
+    ? await isPremiumResourceUnlockedForRequest(resource.slug)
+    : false;
+  const unlockedPrompts =
+    isUnlocked &&
+    resource.category === "prompt-packs" &&
+    resource.slug === PREMIUM_PROMPT_PACK.slug
+      ? [...PREMIUM_PROMPT_PACK_PROMPTS]
+      : undefined;
+  const unlockedHooks =
+    isUnlocked &&
+    resource.category === "templates" &&
+    resource.slug === PREMIUM_1000_HOOKS_TEMPLATE.slug
+      ? HOOK_TEMPLATE_RECORDS
+      : undefined;
 
   return (
     <main className="relative isolate min-h-screen overflow-hidden bg-[#0d1021] px-4 pb-20 pt-8 text-slate-100 sm:px-6 sm:pt-12 lg:px-8">
@@ -139,9 +174,22 @@ export default async function ResourceDetailPage({ params }: PageProps) {
         </nav>
 
         <article className="mt-8 rounded-3xl border border-slate-700/70 bg-slate-900/40 p-5 shadow-2xl shadow-black/20 ring-1 ring-white/[0.03] backdrop-blur-xl sm:mt-12 sm:p-9">
-          <span className="inline-flex rounded-full border border-indigo-400/25 bg-indigo-400/10 px-3 py-1 text-xs font-semibold text-indigo-200">
-            {categoryLabel}
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex rounded-full border border-indigo-400/25 bg-indigo-400/10 px-3 py-1 text-xs font-semibold text-indigo-200">
+              {categoryLabel}
+            </span>
+            {resource.premium && resource.price && (
+                <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-violet-300/25 bg-violet-300/10 px-3 py-1 text-xs font-semibold text-violet-100">
+                  <Crown aria-hidden="true" className="size-3.5" />
+                  Premium ·{" "}
+                  {new Intl.NumberFormat("en-IN", {
+                    style: "currency",
+                    currency: resource.price.currency,
+                    maximumFractionDigits: 0,
+                  }).format(resource.price.amount / 100)}
+                </span>
+            )}
+          </div>
           <h1 className="mt-5 break-words text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
             {resource.title}
           </h1>
@@ -195,7 +243,47 @@ export default async function ResourceDetailPage({ params }: PageProps) {
               </div>
             )}
 
-            {resource.category === "prompt-packs" && (
+            {resource.category === "prompt-packs" &&
+              resource.premium &&
+              resource.price && (
+                <PremiumResourceCheckout
+                  amountPaise={resource.price.amount}
+                  category="prompt-packs"
+                  initiallyUnlocked={isUnlocked}
+                  preview={resource.description}
+                  resourceSlug={resource.slug}
+                  title={resource.title}
+                >
+                  {unlockedPrompts && (
+                    <section className="space-y-5">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <h2 className="text-lg font-bold text-white">
+                          Your eight copy-ready prompts
+                        </h2>
+                        <ResourceDetailActions
+                          copyText={unlockedPrompts
+                            .map((prompt) => `${prompt.title}\n${prompt.content}`)
+                            .join("\n\n")}
+                          copyLabel="Copy All Prompts"
+                        />
+                      </div>
+                      {unlockedPrompts.map((prompt) => (
+                        <article
+                          className="rounded-2xl border border-slate-800 bg-slate-950/60 p-5"
+                          key={prompt.title}
+                        >
+                          <h3 className="font-semibold text-white">{prompt.title}</h3>
+                          <pre className="mt-3 whitespace-pre-wrap break-words font-sans text-sm leading-7 text-slate-300">
+                            {prompt.content}
+                          </pre>
+                        </article>
+                      ))}
+                    </section>
+                  )}
+                </PremiumResourceCheckout>
+              )}
+
+            {resource.category === "prompt-packs" && !resource.premium && (
               <div className="space-y-5">
                 <h2 className="text-lg font-bold text-white">Ready-to-use prompt</h2>
                 <pre className="overflow-auto whitespace-pre-wrap break-words rounded-2xl border border-slate-800 bg-slate-950/60 p-5 font-sans text-sm leading-7 text-slate-200 sm:p-6">
@@ -226,15 +314,61 @@ export default async function ResourceDetailPage({ params }: PageProps) {
               </div>
             )}
 
-            {resource.category === "templates" && (
-              <div className="space-y-5">
-                <h2 className="text-lg font-bold text-white">Script template</h2>
-                <pre className="overflow-auto whitespace-pre-wrap break-words rounded-2xl border border-slate-800 bg-slate-950/60 p-5 font-sans text-sm leading-7 text-slate-200 sm:p-6">
-                  {resource.content}
-                </pre>
-                <ResourceDetailActions copyText={resource.content} copyLabel="Copy Template" />
-              </div>
-            )}
+            {resource.category === "templates" &&
+              resource.premium &&
+              resource.price && (
+                <PremiumResourceCheckout
+                  amountPaise={resource.price.amount}
+                  category="templates"
+                  initiallyUnlocked={isUnlocked}
+                  preview={resource.description}
+                  resourceSlug={resource.slug}
+                  title={resource.title}
+                >
+                  {isUnlocked && (
+                    resource.slug === PREMIUM_1000_HOOKS_TEMPLATE.slug ? (
+                      <HooksTemplateBrowser hooks={unlockedHooks ?? []} />
+                    ) : (
+                      <div className="space-y-5">
+                        <h2 className="text-lg font-bold text-white">Script template</h2>
+                        <pre className="overflow-auto whitespace-pre-wrap break-words rounded-2xl border border-slate-800 bg-slate-950/60 p-5 font-sans text-sm leading-7 text-slate-200 sm:p-6">
+                          {resource.content}
+                        </pre>
+                        <ResourceDetailActions
+                          copyText={resource.content}
+                          copyLabel="Copy Template"
+                        />
+                      </div>
+                    )
+                  )}
+                </PremiumResourceCheckout>
+              )}
+            {resource.category === "swipe-files" &&
+              resource.premium &&
+              resource.price && (
+                <PremiumResourceCheckout
+                  amountPaise={resource.price.amount}
+                  category="swipe-files"
+                  initiallyUnlocked={isUnlocked}
+                  preview={resource.description}
+                  resourceSlug={resource.slug}
+                  title={resource.title}
+                >
+                  {isUnlocked && (
+                    <div className="space-y-5">
+                      <h2 className="text-lg font-bold text-white">Hook to swipe</h2>
+                      <blockquote className="rounded-2xl border border-indigo-400/20 bg-indigo-400/[0.06] p-5 text-lg leading-8 text-slate-100 sm:p-6">
+                        &ldquo;{resource.hook}&rdquo;
+                      </blockquote>
+                      <ResourceDetailActions
+                        copyText={resource.hook}
+                        generatorPrompt={`${resource.generatorPrompt}\n\n${resource.hook}\n\nMy video topic: `}
+                        copyLabel="Copy Hook"
+                      />
+                    </div>
+                  )}
+                </PremiumResourceCheckout>
+              )}
           </div>
         </article>
 

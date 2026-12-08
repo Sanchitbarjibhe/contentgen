@@ -18,9 +18,10 @@ interface DashboardWorkspaceProps {
     initialUsage: UsageInfo;
     initialRecent: RecentGeneration[];
     initialPrompt?: string;
+    paymentNotice?: "success" | "cancelled";
 }
 
-export function DashboardWorkspace({ initialUsage, initialRecent, initialPrompt }: DashboardWorkspaceProps) {
+export function DashboardWorkspace({ initialUsage, initialRecent, initialPrompt, paymentNotice }: DashboardWorkspaceProps) {
     const [recent, setRecent] = useState(initialRecent);
 
     function handleGenerated(generation: SavedGeneration) {
@@ -39,7 +40,7 @@ export function DashboardWorkspace({ initialUsage, initialRecent, initialPrompt 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-5">
             <div className="lg:col-span-3">
                 <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-indigo-300">Quick generate</h2>
-                <DashboardGenerator initialUsage={initialUsage} initialPrompt={initialPrompt} onGenerated={handleGenerated} />
+                <DashboardGenerator initialUsage={initialUsage} initialPrompt={initialPrompt} paymentNotice={paymentNotice} onGenerated={handleGenerated} />
             </div>
             <div className="lg:col-span-2">
                 <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-zinc-500">Recent generations</h2>

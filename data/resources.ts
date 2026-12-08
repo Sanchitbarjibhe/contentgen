@@ -1,3 +1,6 @@
+import { PREMIUM_PROMPT_PACK } from "@/data/premium-prompt-pack-config";
+import { PREMIUM_1000_HOOKS_TEMPLATE } from "@/data/premium-1000-hooks-template";
+
 export const RESOURCE_CATEGORIES = [
   "swipe-files",
   "prompt-packs",
@@ -6,6 +9,10 @@ export const RESOURCE_CATEGORIES = [
 ] as const;
 
 export type ResourceCategory = (typeof RESOURCE_CATEGORIES)[number];
+export type PremiumResourceCategory =
+  | "prompt-packs"
+  | "templates"
+  | "swipe-files";
 export type ResourcePlatform =
   | "TikTok"
   | "Instagram Reels"
@@ -53,6 +60,12 @@ type ResourceBase = {
   description: string;
   platforms: ResourcePlatform[];
   niches: CreatorNiche[];
+  premium?: boolean;
+  unlocked?: boolean;
+  price?: {
+    amount: number;
+    currency: "INR";
+  };
 };
 
 export type SwipeFileResource = ResourceBase & {
@@ -889,6 +902,41 @@ export const resources: CreatorResource[] = [
     niches: ["Creator Economy / Monetization", "Digital Marketing & Creator Growth", "Marketing Agencies"],
     prompt:
       "Help me repurpose one existing post into platform-appropriate short-form content. First ask me to provide the original post or transcript, its intended audience, the main takeaway, and any factual or usage constraints. Identify the core idea and list what must remain accurate. Then create distinct concepts for TikTok, Instagram Reels, and YouTube Shorts, plus a concise carousel outline and a text-post version. For each, provide an opening, structure, visual or formatting approach, and one suitable call to action. Do not copy another creator's style, add unsupported claims, or make the versions feel like identical cross-posts.",
+  },
+  {
+    category: "prompt-packs",
+    slug: PREMIUM_PROMPT_PACK.slug,
+    title: "Ultimate Viral Hooks & Short-Form Script Prompt Pack (Pro)",
+    description:
+      "A premium set of eight detailed prompts for AI and SaaS demos, creator stories, scroll-stopping hooks, retention re-hooks, short-form scripts, and conversion-minded CTAs. Designed to produce specific, honest ideas without promising virality.",
+    platforms: allPlatforms,
+    niches: [
+      "AI Tools & Tech",
+      "SaaS & Startups",
+      "Creator Economy / Monetization",
+      "Short-Form Video & Hooks",
+    ],
+    premium: true,
+    price: PREMIUM_PROMPT_PACK.price,
+    prompt:
+      "Premium pack: eight copy-ready prompts for hook generation, AI and SaaS demos, short-form scripts, retention re-hooks, creator-economy storytelling, and clear CTAs. Unlock to view and copy the complete prompts.",
+  },
+  {
+    category: "templates",
+    slug: PREMIUM_1000_HOOKS_TEMPLATE.slug,
+    title: "1000 Hooks Template",
+    description:
+      "A premium library of 1,000 copy-ready hooks across 46 niches and four frameworks: Storytelling, Curiosity Gap, Negative Framing, and Visual Hooks.",
+    platforms: allPlatforms,
+    niches: [
+      "Short-Form Video & Hooks",
+      "Creator Economy / Monetization",
+      "Digital Marketing & Creator Growth",
+    ],
+    premium: true,
+    price: PREMIUM_1000_HOOKS_TEMPLATE.price,
+    content:
+      "Premium template: 1,000 hooks across 46 niches and four frameworks. Unlock to browse, filter, search, and copy every hook and visual cue.",
   },
 ];
 

@@ -205,7 +205,7 @@ export default function VirtualBillboard({
               />
               THE HookTos AD EXCHANGE
             </span>
-            <h1
+            <h2
               className="mt-5 text-balance text-3xl font-extrabold tracking-tight text-white sm:text-5xl"
               id="billboard-title"
             >
@@ -213,7 +213,7 @@ export default function VirtualBillboard({
               <span className="bg-gradient-to-r from-blue-300 via-purple-300 to-fuchsia-300 bg-clip-text text-transparent">
                 are looking.
               </span>
-            </h1>
+            </h2>
             <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-400 sm:text-base sm:leading-7">
               A live billboard for independent businesses. Every space is
               sized by its tier, with the campaign insights to match.

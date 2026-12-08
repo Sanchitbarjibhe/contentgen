@@ -81,7 +81,23 @@ export default function ResourceHub({
           throw new Error("Resource response has an invalid shape.");
         }
         if (!controller.signal.aborted) {
-          setResourceItems(payload.data);
+          const combinedResources: ResourceCardData[] = [...payload.data];
+          for (const premiumResource of initialResources.filter(
+            (resource) =>
+              (resource.category === "prompt-packs" ||
+                resource.category === "templates" ||
+                resource.category === "swipe-files") &&
+              resource.premium,
+          )) {
+            const existingIndex = combinedResources.findIndex(
+              (resource) =>
+                resource.category === premiumResource.category &&
+                resource.slug === premiumResource.slug,
+            );
+            if (existingIndex === -1) combinedResources.push(premiumResource);
+            else combinedResources[existingIndex] = premiumResource;
+          }
+          setResourceItems(combinedResources);
         }
       })
       .catch((error: unknown) => {

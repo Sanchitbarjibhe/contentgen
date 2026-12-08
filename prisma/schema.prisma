@@ -126,11 +126,23 @@ model UserUsage {
   freeCreditsLeft  Int      @default(5)
   lastResetDate    DateTime @default(now())
   isPremium        Boolean  @default(false)
+  premiumExpiresAt DateTime?
   stripeCustomerId String?
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 
   @@index([stripeCustomerId])
+}
+
+model PlanPayment {
+  id                String   @id @default(cuid())
+  userId            String
+  razorpayOrderId   String   @unique
+  razorpayPaymentId String   @unique
+  expiresAt         DateTime
+  createdAt         DateTime @default(now())
+
+  @@index([userId, createdAt])
 }
 
 model GeneratedHook {

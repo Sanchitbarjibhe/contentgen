@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowDown,
@@ -12,7 +12,6 @@ import {
   Clock3,
   Eye,
   Lightbulb,
-  LoaderCircle,
   MessageSquareText,
   Play,
   Rocket,
@@ -21,6 +20,8 @@ import {
   Zap,
 } from "lucide-react";
 import { copyToClipboard } from "@/lib/utils";
+import { PaywallModal } from "@/components/PaywallModal";
+import { PRO_MONTHLY_PRICE_INR } from "@/lib/plan-pricing";
 
 const hookSamples = [
   {
@@ -90,8 +91,15 @@ const capabilities = [
   { icon: Clipboard, title: "Copy & preview", detail: "Ready for your next post" },
 ];
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
+function isPlanStatus(value: unknown): value is { plan: "FREE" | "PRO"; expiresAt: string | null } {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "plan" in value &&
+    (value.plan === "FREE" || value.plan === "PRO") &&
+    "expiresAt" in value &&
+    (typeof value.expiresAt === "string" || value.expiresAt === null)
+  );
 }
 
 export default function HomeLanding() {
@@ -100,11 +108,11 @@ export default function HomeLanding() {
   const [dashboardPreview, setDashboardPreview] = useState<number | null>(null);
   const [dashboardCopied, setDashboardCopied] = useState<number | null>(null);
   const [dashboardCopyError, setDashboardCopyError] = useState<number | null>(null);
-  const [email, setEmail] = useState("");
-  const [feedback, setFeedback] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [waitlistError, setWaitlistError] = useState<string | null>(null);
-  const [waitlistNotice, setWaitlistNotice] = useState<string | null>(null);
+  const [paywallOpen, setPaywallOpen] = useState(false);
+  const [proActive, setProActive] = useState(false);
+  const [proExpiresAt, setProExpiresAt] = useState<string | null>(null);
+  const [upgradeNotice, setUpgradeNotice] = useState<string | null>(null);
+  const hasUpgradedRef = useRef(false);
 
   const sample = hookSamples[selectedHook];
 
@@ -119,62 +127,35 @@ export default function HomeLanding() {
     setDashboardCopyError(copied ? null : index);
   }
 
-  async function joinWaitlist(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setIsSubmitting(true);
-    setWaitlistError(null);
-    setWaitlistNotice(null);
+  useEffect(() => {
+    if (!upgradeNotice) return;
+    const timeoutId = window.setTimeout(() => setUpgradeNotice(null), 5000);
+    return () => window.clearTimeout(timeoutId);
+  }, [upgradeNotice]);
 
-    try {
-      const response = await fetch("/api/waitlist", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email,
-          feedback,
-          source: "homepage_early_access",
-        }),
-      });
-      const responseText = await response.text();
-      let responseBody: { ok?: boolean; message?: string; error?: string } | null = null;
-
-      if (responseText.trim()) {
-        try {
-          const parsed: unknown = JSON.parse(responseText);
-          if (isRecord(parsed)) {
-            responseBody = {
-              ok: typeof parsed.ok === "boolean" ? parsed.ok : undefined,
-              message: typeof parsed.message === "string" ? parsed.message : undefined,
-              error: typeof parsed.error === "string" ? parsed.error : undefined,
-            };
-          }
-        } catch {
-          responseBody = null;
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetch("/api/plan-status", { signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) {
+          throw new Error(`Plan status request failed with status ${response.status}.`);
         }
-      }
+        const payload: unknown = await response.json();
+        if (!isPlanStatus(payload)) {
+          throw new Error("Plan status response has an invalid shape.");
+        }
+        if (hasUpgradedRef.current) return;
+        setProActive(payload.plan === "PRO");
+        setProExpiresAt(payload.expiresAt);
+      })
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) {
+          console.error("[homepage] unable to load plan status:", error);
+        }
+      });
 
-      if (!response.ok || !responseBody?.ok) {
-        setWaitlistError(
-          responseBody?.error ?? "We couldn't save your request. Please try again.",
-        );
-        return;
-      }
-
-      setWaitlistNotice(
-        responseBody.message ?? "You're on the early-access list. Thanks for your feedback!",
-      );
-      setEmail("");
-      setFeedback("");
-    } catch (error) {
-      setWaitlistError(
-        error instanceof Error
-          ? error.message
-          : "Network issue while saving. Please check your connection and retry.",
-      );
-    } finally {
-      setIsSubmitting(false);
-    }
-  }
+    return () => controller.abort();
+  }, []);
 
   return (
     <main className="min-w-0 overflow-hidden bg-[#0d1021] text-slate-100">
@@ -549,76 +530,48 @@ export default function HomeLanding() {
       <section id="early-access" className="scroll-mt-24 border-t border-white/[0.07] bg-[radial-gradient(ellipse_at_50%_100%,rgba(79,70,229,0.14),transparent_65%)] px-4 py-20 sm:px-6 sm:py-24 lg:px-8">
         <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-16">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-amber-300/20 bg-amber-300/[0.08] px-3 py-1.5 text-xs font-bold text-amber-200">
-              <Clock3 className="size-3.5" /> COMING SOON
+            <span className="inline-flex items-center gap-2 rounded-full border border-indigo-300/20 bg-indigo-300/[0.08] px-3 py-1.5 text-xs font-bold text-indigo-200">
+              <Sparkles className="size-3.5" /> HOOKTOS PRO
             </span>
             <h2 className="mt-5 text-balance text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-              More ways to make every idea count.
+              Keep creating with Premium.
             </h2>
             <p className="mt-4 max-w-xl text-sm leading-6 text-slate-400 sm:text-base">
-              Paid plans are not live yet. Join early access and tell us what would make HookTos more useful for your workflow.
+              Upgrade for unlimited hook generations. Pro stays active for one month after payment and does not automatically renew.
             </p>
           </div>
-          <form
-            onSubmit={joinWaitlist}
-            className="min-w-0 rounded-2xl border border-white/[0.09] bg-[#11152a]/80 p-5 sm:p-7"
-          >
-            <h3 className="text-lg font-bold text-white">Get early access updates</h3>
-            <p className="mt-1 text-sm text-slate-400">One useful update when we launch. No spam.</p>
-            <div className="mt-5">
-              <label htmlFor="homepage-waitlist-email" className="text-xs font-semibold text-slate-300">
-                Email address
-              </label>
-              <input
-                id="homepage-waitlist-email"
-                type="email"
-                name="email"
-                autoComplete="email"
-                required
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                placeholder="you@example.com"
-                className="mt-2 h-12 w-full min-w-0 rounded-lg border border-white/10 bg-[#0d1021] px-4 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-400/20"
-              />
-            </div>
-            <div className="mt-4">
-              <label htmlFor="homepage-waitlist-feedback" className="text-xs font-semibold text-slate-300">
-                What would help your workflow? <span className="font-normal text-slate-500">(optional)</span>
-              </label>
-              <textarea
-                id="homepage-waitlist-feedback"
-                name="feedback"
-                rows={3}
-                maxLength={1000}
-                value={feedback}
-                onChange={(event) => setFeedback(event.target.value)}
-                placeholder="Share a feature idea or tell us how you create..."
-                className="mt-2 w-full min-w-0 resize-y rounded-lg border border-white/10 bg-[#0d1021] px-4 py-3 text-sm leading-6 text-white outline-none transition placeholder:text-slate-600 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-400/20"
-              />
-            </div>
-            {waitlistError && (
-              <p role="alert" className="mt-4 rounded-lg border border-rose-400/20 bg-rose-400/[0.08] px-3 py-2 text-sm text-rose-200">
-                {waitlistError}
-              </p>
+          <div className="min-w-0 rounded-2xl border border-white/[0.09] bg-[#11152a]/80 p-5 sm:p-7">
+            {proActive ? (
+              <>
+                <p className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-3 py-1.5 text-xs font-semibold text-emerald-300">
+                  <Check className="size-3.5" /> PRO Plan Active · Unlimited generations
+                </p>
+                <p className="mt-4 text-sm text-slate-300">
+                  Active until {proExpiresAt ? new Date(proExpiresAt).toLocaleDateString() : "the end of your plan"}.
+                </p>
+                <Link
+                  href="/dashboard"
+                  className="mt-5 inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-indigo-500 px-5 py-3 text-sm font-bold text-white transition hover:bg-indigo-400"
+                >
+                  Start generating <ArrowRight className="size-4" />
+                </Link>
+              </>
+            ) : (
+              <>
+                <h3 className="text-lg font-bold text-white">Upgrade to Pro</h3>
+                <p className="mt-1 text-sm text-slate-400">
+                  ₹{PRO_MONTHLY_PRICE_INR} for one month. Secure checkout with Razorpay.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setPaywallOpen(true)}
+                  className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-indigo-500 px-5 py-3 text-sm font-bold text-white transition hover:bg-indigo-400"
+                >
+                  Upgrade to Pro <ArrowRight className="size-4" />
+                </button>
+              </>
             )}
-            {waitlistNotice && (
-              <p role="status" className="mt-4 rounded-lg border border-emerald-400/20 bg-emerald-400/[0.08] px-3 py-2 text-sm text-emerald-200">
-                {waitlistNotice}
-              </p>
-            )}
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-indigo-500 px-5 py-3 text-sm font-bold text-white transition hover:bg-indigo-400 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {isSubmitting && <LoaderCircle className="size-4 animate-spin" />}
-              {isSubmitting ? "Joining..." : "Join the early-access list"}
-              {!isSubmitting && <ArrowRight className="size-4" />}
-            </button>
-            <p className="mt-3 text-center text-[11px] leading-5 text-slate-500">
-              Your email is only used for HookTos early-access updates.
-            </p>
-          </form>
+          </div>
         </div>
       </section>
 
@@ -639,6 +592,25 @@ export default function HomeLanding() {
           <p className="text-xs text-slate-600">© {new Date().getFullYear()} HookTos AI</p>
         </div>
       </footer>
+      {upgradeNotice && (
+        <p
+          role="status"
+          className="fixed right-4 top-4 z-[60] rounded-xl border border-emerald-400/30 bg-emerald-950 px-4 py-3 text-sm font-medium text-emerald-200 shadow-xl"
+        >
+          {upgradeNotice}
+        </p>
+      )}
+      <PaywallModal
+        open={paywallOpen}
+        onClose={() => setPaywallOpen(false)}
+        onUpgraded={(expiresAt) => {
+          hasUpgradedRef.current = true;
+          setProActive(true);
+          setProExpiresAt(expiresAt);
+          setPaywallOpen(false);
+          setUpgradeNotice(`Pro is active until ${new Date(expiresAt).toLocaleDateString()}.`);
+        }}
+      />
     </main>
   );
 }

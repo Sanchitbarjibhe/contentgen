@@ -20,6 +20,10 @@ import {
   RESOURCE_VISITOR_COOKIE,
 } from "@/lib/creator-resources";
 import { prisma } from "@/lib/prisma";
+import {
+  getPremiumResourceCard,
+  isPremiumResourceUnlockedForRequest,
+} from "@/data/premium-resources.server";
 
 type PageProps = {
   params: Promise<{ category: string }>;
@@ -69,8 +73,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 async function loadCategoryResources(
   category: ResourceCategory,
 ): Promise<ResourceCardData[]> {
-  const fallback = [...starterResources, ...nicheResources].filter(
-    (resource) => resource.category === category,
+  const fallback = await Promise.all(
+    [...starterResources, ...nicheResources]
+      .filter((resource) => resource.category === category)
+      .map(async (resource) =>
+        resource.premium
+          ? getPremiumResourceCard(
+              resource,
+              await isPremiumResourceUnlockedForRequest(resource.slug),
+            )
+          : resource,
+      ),
   );
 
   try {
@@ -101,9 +114,27 @@ async function loadCategoryResources(
       return fallback;
     }
 
-    return mapped.filter(
+    const databaseResources: ResourceCardData[] = mapped.filter(
       (resource): resource is NonNullable<typeof resource> => resource !== null,
     );
+    const premiumFallbacks = fallback.filter(
+      (resource) =>
+        resource.premium &&
+        (resource.category === "prompt-packs" ||
+          resource.category === "templates" ||
+          resource.category === "swipe-files"),
+    );
+    for (const premiumResource of premiumFallbacks) {
+      const existingIndex = databaseResources.findIndex(
+        (resource) =>
+          resource.category === premiumResource.category &&
+          resource.slug === premiumResource.slug,
+      );
+      if (existingIndex === -1) databaseResources.push(premiumResource);
+      else databaseResources[existingIndex] = premiumResource;
+    }
+
+    return databaseResources;
   } catch (error) {
     console.error(`[resources] unable to load database category ${category}:`, error);
     return fallback;

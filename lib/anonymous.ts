@@ -27,16 +27,27 @@ export function usageSnapshot(
 }
 
 export async function getOrCreateUsage(userId: string) {
-    const usage = await prisma.userUsage.upsert({
+    let usage = await prisma.userUsage.upsert({
         where: { userId },
         update: {},
         create: { userId },
     });
 
-    if (!usage.isPremium && Date.now() - usage.lastResetDate.getTime() >= 24 * 60 * 60 * 1000) {
-        return prisma.userUsage.update({
+    const now = new Date();
+    if (usage.isPremium && usage.premiumExpiresAt && usage.premiumExpiresAt <= now) {
+        usage = await prisma.userUsage.update({
             where: { id: usage.id },
-            data: { freeCreditsLeft: FREE_CREDITS, lastResetDate: new Date() },
+            data: {
+                isPremium: false,
+                premiumExpiresAt: null,
+                freeCreditsLeft: FREE_CREDITS,
+                lastResetDate: now,
+            },
+        });
+    } else if (!usage.isPremium && now.getTime() - usage.lastResetDate.getTime() >= 24 * 60 * 60 * 1000) {
+        usage = await prisma.userUsage.update({
+            where: { id: usage.id },
+            data: { freeCreditsLeft: FREE_CREDITS, lastResetDate: now },
         });
     }
 

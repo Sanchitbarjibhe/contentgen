@@ -111,11 +111,10 @@ export default function HookPreview({
                 }}
                 aria-label={`Show sample hook ${index + 1}`}
                 aria-pressed={selectedIndex === index}
-                className={`rounded-lg border px-2 py-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 ${
-                  selectedIndex === index
-                    ? "border-[#2962FF] bg-[#2962FF]/15 text-white"
-                    : "border-slate-700 text-slate-400 hover:border-slate-500 hover:text-white"
-                }`}
+                className={`rounded-lg border px-2 py-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 ${selectedIndex === index
+                  ? "border-[#2962FF] bg-[#2962FF]/15 text-white"
+                  : "border-slate-700 text-slate-400 hover:border-slate-500 hover:text-white"
+                  }`}
               >
                 {String(index + 1).padStart(2, "0")}
               </button>
@@ -132,10 +131,10 @@ export default function HookPreview({
           </p>
         </div>
         <Link
-          href="/sign-up"
+          href="/dashboard"
           className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#00E676] px-5 py-3 text-sm font-extrabold text-[#07120d] transition hover:bg-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0d1420]"
         >
-          Start creating free
+          Generating For Free
           <ArrowRight aria-hidden="true" className="size-4" />
         </Link>
       </div>

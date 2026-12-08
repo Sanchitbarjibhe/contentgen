@@ -1,0 +1,8 @@
+# Keep local environment files and secrets out of deployment uploads.
+# Configure deployment values in the Vercel project settings instead.
+.env*
+*.env
+*.env.*
+
+# Large Word specs and architecture references are not used by the app or build.
+docs/Word/*.docx
