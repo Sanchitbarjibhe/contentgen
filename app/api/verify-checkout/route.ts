@@ -11,6 +11,7 @@ import {
   PRO_MONTHLY_AMOUNT_PAISE,
   PRO_MONTHLY_AMOUNT_USD_CENTS,
 } from "@/lib/plan-pricing";
+import { isLiveOneRupeeTestEnabled } from "@/lib/live-payment-test.server";
 import { PREMIUM_PROMPT_PACK } from "@/data/premium-prompt-pack-config";
 import { PREMIUM_1000_HOOKS_TEMPLATE } from "@/data/premium-1000-hooks-template";
 import {
@@ -30,6 +31,8 @@ import {
 } from "@/data/premium-resources.server";
 
 export const runtime = "nodejs";
+
+const ONE_RUPEE_TEST_AMOUNT_PAISE = 100;
 
 const RequestSchema = z
   .object({
@@ -97,10 +100,16 @@ function getPremiumResourceOrder(order: Orders.RazorpayOrder) {
 }
 
 function getProPlanOrder(order: Orders.RazorpayOrder, anonId: string | undefined) {
+  const isOneRupeeTest = order.notes?.paymentTest === "one-rupee";
+  const expectedAmount = isOneRupeeTest
+    ? ONE_RUPEE_TEST_AMOUNT_PAISE
+    : PRO_MONTHLY_AMOUNT_PAISE;
   if (
     order.status !== "paid" ||
     order.currency !== "INR" ||
-    Number(order.amount) !== PRO_MONTHLY_AMOUNT_PAISE ||
+    Number(order.amount) < 100 ||
+    Number(order.amount) !== expectedAmount ||
+    (isOneRupeeTest && !isLiveOneRupeeTestEnabled()) ||
     order.receipt?.startsWith("pro-") !== true ||
     order.notes?.product !== "pro-plan" ||
     typeof order.notes?.anonId !== "string" ||

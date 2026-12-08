@@ -2,8 +2,11 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { applyPlanPayment } from "@/lib/plan-payments.server";
 import { PRO_MONTHLY_AMOUNT_PAISE } from "@/lib/plan-pricing";
+import { isLiveOneRupeeTestEnabled } from "@/lib/live-payment-test.server";
 
 export const runtime = "nodejs";
+
+const ONE_RUPEE_TEST_AMOUNT_PAISE = 100;
 
 type JsonRecord = Record<string, unknown>;
 
@@ -39,10 +42,18 @@ function isProPlanPayment(
 ) {
   if (!payment || getString(payment, "status") !== "captured") return false;
 
+  const notes = order?.notes ?? payment.notes;
+  const isOneRupeeTest =
+    isRecord(notes) && getString(notes, "paymentTest") === "one-rupee";
+  const expectedAmount = isOneRupeeTest
+    ? ONE_RUPEE_TEST_AMOUNT_PAISE
+    : PRO_MONTHLY_AMOUNT_PAISE;
   const amount = Number(payment.amount);
   if (
-    amount !== PRO_MONTHLY_AMOUNT_PAISE ||
-    getString(payment, "currency") !== "INR"
+    amount < 100 ||
+    amount !== expectedAmount ||
+    getString(payment, "currency") !== "INR" ||
+    (isOneRupeeTest && !isLiveOneRupeeTestEnabled())
   ) {
     return false;
   }
@@ -52,7 +63,7 @@ function isProPlanPayment(
       !!order &&
       getString(order, "id") === getString(payment, "order_id") &&
       getString(order, "status") === "paid" &&
-      Number(order.amount) === PRO_MONTHLY_AMOUNT_PAISE &&
+      Number(order.amount) === expectedAmount &&
       getString(order, "currency") === "INR" &&
       getString(order, "receipt")?.startsWith("pro-") === true
     );
@@ -61,7 +72,7 @@ function isProPlanPayment(
   if (event === "payment.captured" && order) {
     return (
       getString(order, "id") === getString(payment, "order_id") &&
-      Number(order.amount) === PRO_MONTHLY_AMOUNT_PAISE &&
+      Number(order.amount) === expectedAmount &&
       getString(order, "currency") === "INR" &&
       getString(order, "receipt")?.startsWith("pro-") === true
     );

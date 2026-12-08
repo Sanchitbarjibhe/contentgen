@@ -111,6 +111,7 @@ export function PaywallModal({ open, onClose, onUpgraded }: PaywallModalProps) {
   const router = useRouter();
   const [region, setRegion] = useState<Region>(getBrowserRegion);
   const [loading, setLoading] = useState(false);
+  const [allowOneRupeeTest, setAllowOneRupeeTest] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [messageIsError, setMessageIsError] = useState(false);
   const manuallySelectedRegion = useRef(false);
@@ -128,6 +129,7 @@ export function PaywallModal({ open, onClose, onUpgraded }: PaywallModalProps) {
     document.body.style.overflow = "hidden";
     setMessage(null);
     setMessageIsError(false);
+    setAllowOneRupeeTest(false);
     void fetch("/api/region", { signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) {
@@ -155,6 +157,22 @@ export function PaywallModal({ open, onClose, onUpgraded }: PaywallModalProps) {
         }
       });
 
+    void fetch("/api/checkout-config", { signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) {
+          throw new Error(`Checkout settings lookup failed with status ${response.status}.`);
+        }
+        const payload: unknown = await response.json();
+        setAllowOneRupeeTest(
+          isRecord(payload) && payload.allowOneRupeeTest === true,
+        );
+      })
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) {
+          console.error("[pro checkout] unable to load checkout settings:", error);
+        }
+      });
+
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape" && !loadingRef.current) onClose();
     }
@@ -167,7 +185,7 @@ export function PaywallModal({ open, onClose, onUpgraded }: PaywallModalProps) {
     };
   }, [onClose, open]);
 
-  async function startCheckout() {
+  async function startCheckout(testOneRupee = false) {
     if (loading) return;
     setCheckoutLoading(true);
     setMessage(null);
@@ -177,7 +195,11 @@ export function PaywallModal({ open, onClose, onUpgraded }: PaywallModalProps) {
       const response = await fetch("/api/create-checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ product: "pro-plan", country: region }),
+        body: JSON.stringify({
+          product: "pro-plan",
+          country: testOneRupee ? "IN" : region,
+          ...(testOneRupee ? { testOneRupee: true } : {}),
+        }),
       });
       const body: unknown = await response.json().catch(() => null);
       if (!response.ok) {
@@ -206,7 +228,9 @@ export function PaywallModal({ open, onClose, onUpgraded }: PaywallModalProps) {
         amount: body.amount,
         currency: body.currency,
         name: "HookTos AI",
-        description: `Pro plan · ₹${PRO_MONTHLY_PRICE_INR} for one month`,
+        description: testOneRupee
+          ? "Test ₹1 payment · Pro plan for one month"
+          : `Pro plan · ₹${PRO_MONTHLY_PRICE_INR} for one month`,
         theme: { color: "#7c3aed" },
         handler: (payment) => {
           paymentFlowStarted = true;
@@ -395,6 +419,18 @@ export function PaywallModal({ open, onClose, onUpgraded }: PaywallModalProps) {
               {loading && <Loader2 className="size-4 animate-spin" />}
               {loading ? "Processing..." : `Upgrade to Pro · ${price}`}
             </Button>
+            {allowOneRupeeTest && (
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                className="mt-2 w-full text-amber-300 hover:text-amber-200"
+                disabled={loading}
+                onClick={() => void startCheckout(true)}
+              >
+                Test ₹1 Payment (Razorpay India)
+              </Button>
+            )}
           </motion.div>
         </motion.div>
       )}

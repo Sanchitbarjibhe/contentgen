@@ -24,6 +24,9 @@ import {
   PRO_MONTHLY_AMOUNT_PAISE,
   PRO_MONTHLY_AMOUNT_USD_CENTS,
 } from "@/lib/plan-pricing";
+import { isLiveOneRupeeTestEnabled } from "@/lib/live-payment-test.server";
+
+const ONE_RUPEE_TEST_AMOUNT_PAISE = 100;
 
 export const runtime = "nodejs";
 
@@ -50,6 +53,7 @@ const ProPlanRequestSchema = z
   .object({
     product: z.literal("pro-plan"),
     country: z.enum(["IN", "US"]).optional(),
+    testOneRupee: z.literal(true).optional(),
   })
   .strict();
 
@@ -154,7 +158,18 @@ async function createPremiumResourceOrder(category: string, slug: string) {
   }
 }
 
-async function createProPlanCheckout(request: NextRequest, country: "IN" | "US") {
+async function createProPlanCheckout(
+  request: NextRequest,
+  country: "IN" | "US",
+  testOneRupee: boolean,
+) {
+  if (testOneRupee && !isLiveOneRupeeTestEnabled()) {
+    return errorResponse("The ₹1 payment test is not enabled.", 403);
+  }
+  if (testOneRupee && country !== "IN") {
+    return errorResponse("The ₹1 payment test is only available with INR checkout.", 400);
+  }
+
   const existingUserId = request.cookies.get(ANON_ID_COOKIE)?.value;
   const userId = existingUserId ?? newAnonId();
   const usage = await getOrCreateUsage(userId);
@@ -239,17 +254,25 @@ async function createProPlanCheckout(request: NextRequest, country: "IN" | "US")
     );
   }
 
+  const amount = testOneRupee
+    ? ONE_RUPEE_TEST_AMOUNT_PAISE
+    : PRO_MONTHLY_AMOUNT_PAISE;
+  if (amount < 100) {
+    return errorResponse("The minimum Razorpay payment is 100 paise.", 400);
+  }
+
   try {
     const order = await new Razorpay({
       key_id: credentials.keyId,
       key_secret: credentials.keySecret,
     }).orders.create({
-      amount: PRO_MONTHLY_AMOUNT_PAISE,
+      amount,
       currency: "INR",
       receipt: `pro-${Date.now()}`,
       notes: {
         product: "pro-plan",
         anonId: userId,
+        ...(testOneRupee ? { paymentTest: "one-rupee" } : {}),
       },
     });
     const response = NextResponse.json({
@@ -304,7 +327,11 @@ export async function POST(request: NextRequest) {
   if ("product" in parsed.data) {
     if (parsed.data.product === "pro-plan") {
       const country = parsed.data.country ?? detectCountry(request);
-      return createProPlanCheckout(request, country === "IN" ? "IN" : "US");
+      return createProPlanCheckout(
+        request,
+        country === "IN" ? "IN" : "US",
+        parsed.data.testOneRupee === true,
+      );
     }
     return createPremiumResourceOrder(
       parsed.data.category,
