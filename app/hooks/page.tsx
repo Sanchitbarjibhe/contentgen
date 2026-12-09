@@ -55,7 +55,7 @@ export default function HooksPage() {
           Try the hook generator
         </Link>
         <p className="mt-4 text-sm text-slate-400">
-          Start with the free plan. Premium is $9.99 per month.
+          Start with the free plan. Pro is $9.99 for one month, paid once with no automatic renewal.
         </p>
       </header>
       <section className="mt-14">

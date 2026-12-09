@@ -1,3 +1,6 @@
+import { SUPPORT_EMAIL } from "@/lib/seo/config";
+import { getConfiguredSocialProfiles } from "@/lib/social-links";
+
 // lib/schema.ts  (HookTos AI — v1)
 // All JSON-LD structured data for HookTos AI lives here.
 //
@@ -6,7 +9,7 @@
 //  - Never add ratings, reviews or prices that are not real and visible on the page —
 //    Google can issue a manual penalty for fake structured data.
 
-const SITE = 'https://www.hooktos.com';
+const SITE = 'https://hooktos.com';
 const ORG_ID = `${SITE}/#organization`;
 const WEBSITE_ID = `${SITE}/#website`;
 const APP_ID = `${SITE}/hooks#software`;
@@ -31,15 +34,8 @@ export const organizationSchema = {
     height: 512,
   },
   description: ONE_LINE_DESCRIPTION,
-  email: 'support@hooktos.com', // TODO: real support email
-  sameAs: [
-    // Every official profile. Only list profiles that exist.
-    'https://x.com/HookTosai',
-    // 'https://www.instagram.com/hooktos.ai',      // TODO
-    // 'https://www.youtube.com/@hooktosai',         // TODO
-    // 'https://www.linkedin.com/company/hooktos-ai',// TODO
-    // 'https://www.producthunt.com/products/hooktos-ai', // TODO after launch
-  ],
+  email: SUPPORT_EMAIL,
+  sameAs: getConfiguredSocialProfiles().map(({ href }) => href),
 };
 
 // ---------------------------------------------------------------------------
@@ -89,10 +85,10 @@ export const softwareApplicationSchema = {
     },
     {
       '@type': 'Offer',
-      name: 'Premium',
+      name: 'Pro · one month',
       price: '9.99',
       priceCurrency: 'USD',
-      description: 'Monthly subscription',
+      description: 'One-time purchase for one month of Pro access; does not automatically renew.',
       url: `${SITE}/hooks`,
     },
   ],
@@ -119,7 +115,7 @@ export const homeFaqs: FaqItem[] = [
   {
     question: 'Is HookTos AI free?',
     answer:
-      'HookTos AI has a free plan. Premium costs $9.99 per month and includes unlimited generations and private generation history.',
+      'HookTos AI has a free plan. Pro costs $9.99 for one month as a one-time purchase that does not automatically renew, and includes unlimited generations and private generation history.',
   },
   {
     question: 'Does HookTos work for YouTube Shorts and TikTok?',

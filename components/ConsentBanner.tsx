@@ -5,6 +5,7 @@
 
 import { useEffect, useState } from 'react';
 import { ANALYTICS_CONSENT_KEY, updateAnalyticsConsent } from '@/lib/gtag';
+import { SUPPORT_EMAIL } from '@/lib/seo/config';
 
 export default function ConsentBanner() {
   const [show, setShow] = useState(false);
@@ -27,8 +28,14 @@ export default function ConsentBanner() {
       className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-xl rounded-2xl border border-slate-800 bg-slate-900/90 p-4 text-sm text-slate-200 shadow-xl backdrop-blur"
     >
       <p>
-        We use cookies to measure traffic and improve HookTos AI. See our{' '}
-        <a href="/privacy" className="underline">privacy policy</a>.
+        We use essential browser storage and, if enabled, analytics to improve HookTos AI.
+        Read our{' '}
+        <a href="/cookie-policy" className="underline">Cookie Policy</a> and{' '}
+        <a href="/privacy-policy" className="underline">Privacy Policy</a>. Questions?{' '}
+        <a href={`mailto:${SUPPORT_EMAIL}?subject=Privacy%20question`} className="underline">
+          {SUPPORT_EMAIL}
+        </a>
+        .
       </p>
       <div className="mt-3 flex gap-2">
         <button

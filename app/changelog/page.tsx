@@ -269,7 +269,7 @@ export default function WhatsNewPage() {
                     We build based on creator feedback. Send us your ideas anytime.
                 </p>
                 <a
-                    href="mailto:contact@hooktos.com"
+                    href="mailto:support@hooktos.com"
                     className="inline-block mt-4 text-sm font-semibold text-blue-400 hover:text-blue-300 underline underline-offset-4"
                 >
                     Contact Development Team
