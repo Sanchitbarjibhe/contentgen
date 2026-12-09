@@ -575,23 +575,6 @@ export default function HomeLanding() {
         </div>
       </section>
 
-      <footer className="border-t border-white/[0.07] px-4 py-8 sm:px-6 lg:px-8">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 sm:flex-row">
-          <div className="text-center sm:text-left">
-            <Link href="/" className="text-sm font-extrabold tracking-tight text-white">HookTos AI</Link>
-            <p className="mt-1 text-xs text-slate-500">Make your first seconds count.</p>
-          </div>
-          <nav aria-label="Footer" className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs text-slate-400">
-            <Link href="/dashboard" className="transition hover:text-white">Dashboard</Link>
-            <Link href="/hooks" className="transition hover:text-white">Hook playbooks</Link>
-            <Link href="/marketplace" className="transition hover:text-white">Marketplace</Link>
-            <Link href="/tools" className="transition hover:text-white">Tools</Link>
-            <Link href="/blog" className="transition hover:text-white">Blog</Link>
-            <Link href="/about" className="transition hover:text-white">About</Link>
-          </nav>
-          <p className="text-xs text-slate-600">© {new Date().getFullYear()} HookTos AI</p>
-        </div>
-      </footer>
       {upgradeNotice && (
         <p
           role="status"

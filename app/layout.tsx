@@ -5,6 +5,7 @@ import { Inter } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import "@/app/globals.css";
 import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 import ConsentBanner from "@/components/ConsentBanner";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
 import JsonLd from "@/components/JsonLd";
@@ -112,12 +113,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <ClerkProvider appearance={{ variables: { colorPrimary: "#4F46E5" } }}>
             <Navbar />
             {children}
+            <Footer />
             <Analytics />
           </ClerkProvider>
         ) : (
           <>
             <Navbar />
             {children}
+            <Footer />
             <Analytics />
           </>
         )}

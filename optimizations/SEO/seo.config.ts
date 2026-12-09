@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 import { getKeywords } from './keywords';
 
-const baseUrl = 'https://www.hooktos.com';
+const baseUrl = 'https://hooktos.com';
 
 export const pageSEOConfig: Record<string, { title: string; description: string; image?: string; keywords: ReturnType<typeof getKeywords> }> = {
     home: {

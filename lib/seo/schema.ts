@@ -99,10 +99,10 @@ export function softwareAppSchema() {
       },
       {
         "@type": "Offer",
-        name: "Premium",
+        name: "Pro · one month",
         price: "9.99",
         priceCurrency: "USD",
-        description: "Monthly subscription",
+        description: "One-time purchase for one month of Pro access; does not automatically renew.",
         url: `${SITE.url}/hooks`,
       },
     ],

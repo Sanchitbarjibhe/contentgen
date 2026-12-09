@@ -64,6 +64,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE.url}/hashtag`, changeFrequency: "weekly", priority: 0.8, lastModified: buildTime },
     { url: `${SITE.url}/about`, changeFrequency: "monthly", priority: 0.6, lastModified: new Date("2026-10-19") },
     { url: `${SITE.url}/changelog`, changeFrequency: "weekly", priority: 0.5, lastModified: new Date("2026-10-19") },
+    { url: `${SITE.url}/terms`, changeFrequency: "yearly", priority: 0.3, lastModified: new Date("2026-12-10") },
+    { url: `${SITE.url}/refund-policy`, changeFrequency: "yearly", priority: 0.3, lastModified: new Date("2026-12-10") },
+    { url: `${SITE.url}/privacy-policy`, changeFrequency: "yearly", priority: 0.3, lastModified: new Date("2026-12-10") },
+    { url: `${SITE.url}/cookie-policy`, changeFrequency: "yearly", priority: 0.3, lastModified: new Date("2026-12-10") },
   ];
 
   const categoryEntries: MetadataRoute.Sitemap = Object.values(
