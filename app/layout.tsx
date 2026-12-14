@@ -8,6 +8,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ConsentBanner from "@/components/ConsentBanner";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
+import GoogleTagManager from "@/components/GoogleTagManager";
 import JsonLd from "@/components/JsonLd";
 import {
   organizationSchema,
@@ -108,6 +109,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             websiteSchema,
           ]}
         />
+        <GoogleTagManager />
         <GoogleAnalytics />
         {hasClerkConfiguration() ? (
           <ClerkProvider appearance={{ variables: { colorPrimary: "#4F46E5" } }}>
