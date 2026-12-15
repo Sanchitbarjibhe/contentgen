@@ -12,6 +12,7 @@ import {
   type TrendingAudio,
   type TrendingHashtag,
 } from "@/lib/trending-data";
+import { ArrowUpRight } from "lucide-react";
 
 const links = [
   { href: "/hooks", label: "Hooks" },
@@ -177,11 +178,10 @@ export default function Navbar() {
                   key={href}
                   href={href}
                   aria-current={active ? "page" : undefined}
-                  className={`relative whitespace-nowrap py-2 transition-colors duration-200 hover:text-white ${
-                    active
-                      ? "text-white after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full after:bg-[#2962FF]"
-                      : ""
-                  }`}
+                  className={`relative whitespace-nowrap py-2 transition-colors duration-200 hover:text-white ${active
+                    ? "text-white after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full after:bg-[#2962FF]"
+                    : ""
+                    }`}
                 >
                   {label}
                 </Link>
@@ -220,18 +220,16 @@ export default function Navbar() {
                 aria-expanded={isTrendingOpen}
                 aria-controls="trending-dropdown"
                 onClick={() => setIsTrendingOpen((open) => !open)}
-                className={`inline-flex items-center gap-1.5 whitespace-nowrap py-2 transition-colors duration-200 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2962FF] ${
-                  isTrendingActive || isTrendingOpen
-                    ? "text-white"
-                    : "text-slate-300"
-                }`}
+                className={`inline-flex items-center gap-1.5 whitespace-nowrap py-2 transition-colors duration-200 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2962FF] ${isTrendingActive || isTrendingOpen
+                  ? "text-white"
+                  : "text-slate-300"
+                  }`}
               >
                 Trending
                 <svg
                   aria-hidden="true"
-                  className={`size-4 transition-transform duration-200 ${
-                    isTrendingOpen ? "rotate-180" : ""
-                  }`}
+                  className={`size-4 transition-transform duration-200 ${isTrendingOpen ? "rotate-180" : ""
+                    }`}
                   viewBox="0 0 20 20"
                   fill="none"
                 >
@@ -248,11 +246,10 @@ export default function Navbar() {
               <div
                 id="trending-dropdown"
                 aria-hidden={!isTrendingOpen}
-                className={`absolute right-0 top-full z-50 mt-3 w-[min(56rem,calc(100vw-2rem))] origin-top-right transition-[opacity,transform,visibility] duration-200 ease-out ${
-                  isTrendingOpen
-                    ? "visible translate-y-0 opacity-100"
-                    : "invisible -translate-y-2 opacity-0"
-                }`}
+                className={`absolute right-0 top-full z-50 mt-3 w-[min(56rem,calc(100vw-2rem))] origin-top-right transition-[opacity,transform,visibility] duration-200 ease-out ${isTrendingOpen
+                  ? "visible translate-y-0 opacity-100"
+                  : "invisible -translate-y-2 opacity-0"
+                  }`}
               >
                 <div className="overflow-hidden rounded-2xl border border-[#2962FF]/35 bg-[#0B0F17]/[.98] shadow-[0_0_36px_rgba(41,98,255,0.14)] ring-1 ring-white/5 backdrop-blur-2xl">
                   <div className="flex items-center justify-between border-b border-white/[.07] px-5 py-4 sm:px-6">
@@ -457,11 +454,10 @@ export default function Navbar() {
                   key={href}
                   href={href}
                   aria-current={active ? "page" : undefined}
-                  className={`relative whitespace-nowrap py-2 transition-colors duration-200 hover:text-white ${
-                    active
-                      ? "text-white after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full after:bg-[#2962FF]"
-                      : ""
-                  }`}
+                  className={`relative whitespace-nowrap py-2 transition-colors duration-200 hover:text-white ${active
+                    ? "text-white after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full after:bg-[#2962FF]"
+                    : ""
+                    }`}
                 >
                   {label}
                 </Link>
@@ -469,13 +465,17 @@ export default function Navbar() {
             })}
           </nav>
 
+
           <Link
             href="/dashboard"
             aria-current={pathname === "/dashboard" ? "page" : undefined}
-            className="hidden whitespace-nowrap rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-indigo-950/40 transition-all duration-200 hover:from-purple-500 hover:to-indigo-500 hover:shadow-indigo-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300 md:inline-flex"
+            className="group hidden min-h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/15 bg-[#4F46E5] px-4 text-sm font-bold text-white transition-colors hover:bg-[#4338CA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300 md:inline-flex"
           >
-            <span aria-hidden="true">✨</span>
-            <span className="ml-1.5">Generate Hooks</span>
+            Try Hooktos AI
+            <ArrowUpRight
+              aria-hidden="true"
+              className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            />
           </Link>
 
           <button
@@ -507,11 +507,10 @@ export default function Navbar() {
         <div
           id="mobile-navigation"
           aria-hidden={!isOpen}
-          className={`overflow-hidden transition-[max-height,opacity,visibility] duration-200 ease-out md:hidden ${
-            isOpen
-              ? "visible max-h-[34rem] opacity-100"
-              : "invisible max-h-0 opacity-0 delay-200"
-          }`}
+          className={`relative z-50 overflow-hidden bg-[#070a14] transition-[max-height,opacity,visibility] duration-200 ease-out md:hidden ${isOpen
+            ? "visible max-h-[34rem] opacity-100"
+            : "invisible max-h-0 opacity-0 delay-200"
+            }`}
         >
           <nav
             aria-label="Mobile navigation"
@@ -527,9 +526,8 @@ export default function Navbar() {
                   aria-current={active ? "page" : undefined}
                   tabIndex={isOpen ? 0 : -1}
                   onClick={() => setIsOpen(false)}
-                  className={`rounded-lg px-3 py-3 text-sm font-semibold transition-colors duration-200 hover:bg-slate-800/60 hover:text-white ${
-                    active ? "text-[#7FA1FF]" : "text-slate-300"
-                  }`}
+                  className={`rounded-lg px-3 py-3 text-sm font-semibold transition-colors duration-200 hover:bg-slate-800/60 hover:text-white ${active ? "text-[#7FA1FF]" : "text-slate-300"
+                    }`}
                 >
                   {label}
                 </Link>
@@ -542,16 +540,14 @@ export default function Navbar() {
               aria-controls="mobile-trending-panel"
               tabIndex={isOpen ? 0 : -1}
               onClick={() => setIsMobileTrendingOpen((open) => !open)}
-              className={`flex items-center justify-between rounded-lg px-3 py-3 text-left text-sm font-semibold transition-colors duration-200 hover:bg-slate-800/60 hover:text-white ${
-                isTrendingActive ? "text-[#7FA1FF]" : "text-slate-300"
-              }`}
+              className={`flex items-center justify-between rounded-lg px-3 py-3 text-left text-sm font-semibold transition-colors duration-200 hover:bg-slate-800/60 hover:text-white ${isTrendingActive ? "text-[#7FA1FF]" : "text-slate-300"
+                }`}
             >
               Trending
               <svg
                 aria-hidden="true"
-                className={`size-4 transition-transform duration-200 ${
-                  isMobileTrendingOpen ? "rotate-180" : ""
-                }`}
+                className={`size-4 transition-transform duration-200 ${isMobileTrendingOpen ? "rotate-180" : ""
+                  }`}
                 viewBox="0 0 20 20"
                 fill="none"
               >
@@ -567,11 +563,10 @@ export default function Navbar() {
             <div
               id="mobile-trending-panel"
               aria-hidden={!isMobileTrendingOpen}
-              className={`overflow-hidden transition-[max-height,opacity] duration-200 ease-out ${
-                isMobileTrendingOpen
-                  ? "max-h-48 opacity-100"
-                  : "max-h-0 opacity-0"
-              }`}
+              className={`overflow-hidden transition-[max-height,opacity] duration-200 ease-out ${isMobileTrendingOpen
+                ? "max-h-48 opacity-100"
+                : "max-h-0 opacity-0"
+                }`}
             >
               <div className="ml-3 border-l border-[#2962FF]/30 py-1 pl-3">
                 {[
@@ -604,9 +599,8 @@ export default function Navbar() {
                   aria-current={active ? "page" : undefined}
                   tabIndex={isOpen ? 0 : -1}
                   onClick={() => setIsOpen(false)}
-                  className={`rounded-lg px-3 py-3 text-sm font-semibold transition-colors duration-200 hover:bg-slate-800/60 hover:text-white ${
-                    active ? "text-[#7FA1FF]" : "text-slate-300"
-                  }`}
+                  className={`rounded-lg px-3 py-3 text-sm font-semibold transition-colors duration-200 hover:bg-slate-800/60 hover:text-white ${active ? "text-[#7FA1FF]" : "text-slate-300"
+                    }`}
                 >
                   {label}
                 </Link>
@@ -614,13 +608,16 @@ export default function Navbar() {
             })}
             <Link
               href="/dashboard"
-              aria-current={pathname === "/dashboard" ? "page" : undefined}
               tabIndex={isOpen ? 0 : -1}
               onClick={() => setIsOpen(false)}
-              className="mx-3 my-2 inline-flex items-center justify-center whitespace-nowrap rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-950/40 transition-all duration-200 hover:from-purple-500 hover:to-indigo-500 hover:shadow-indigo-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300"
+              aria-current={pathname === "/dashboard" ? "page" : undefined}
+              className="group inline-flex min-h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/15 bg-[#4F46E5] px-4 text-sm font-bold text-white transition-colors hover:bg-[#4338CA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300"
             >
-              <span aria-hidden="true">✨</span>
-              <span className="ml-1.5">Generate Hooks</span>
+              Try Hooktos AI
+              <ArrowUpRight
+                aria-hidden="true"
+                className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              />
             </Link>
           </nav>
         </div>
