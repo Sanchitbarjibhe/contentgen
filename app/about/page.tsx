@@ -2,8 +2,8 @@ import React from 'react';
 import { buildMetadata } from '@/lib/seo/metadata';
 
 export const metadata = buildMetadata({
-  title: 'About Us — HookTos AI',
-  description: 'Learn about HookTos AI, our mission, vision, and the story behind the viral hook generator.',
+  title: 'About | HookTos AI',
+  description: 'Learn about the mission and story behind HookTos AI, a tool for creating short-form video hooks.',
   path: '/about',
 });
 

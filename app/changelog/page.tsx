@@ -2,9 +2,9 @@ import React from 'react';
 import { buildMetadata } from '@/lib/seo/metadata';
 
 export const metadata = buildMetadata({
-  title: "What's New — HookTos AI",
-  description: 'Stay updated with the latest features, improvements, and releases for HookTos AI and HookCraft.',
-  path: '/changelog',
+  title: "Changelog | HookTos AI",
+  description: 'See HookTos AI product updates, new tools, and improvements for creators making Reels, Shorts, and TikTok videos.',
+    path: '/changelog',
 });
 
 interface ReleaseUpdate {
@@ -180,7 +180,7 @@ const releases: ReleaseUpdate[] = [
         date: 'July 2026',
         title: 'Official Launch of HookTos AI',
         description:
-            'The initial public release of HookTos AI under the HookTosbrand architecture, designed to help creators beat the algorithm.',
+            'The initial public release of HookTos AI, designed to help creators write stronger video openings.',
         changes: [
             {
                 category: 'New Feature',

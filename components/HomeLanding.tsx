@@ -174,7 +174,7 @@ export default function HomeLanding() {
               Your next scroll-stopper starts here
             </div>
             <h1 className="mx-auto mt-6 max-w-3xl text-balance text-4xl font-black leading-[1.08] tracking-tight text-white sm:text-5xl md:text-6xl lg:mx-0">
-              AI hook generator for{" "}
+              HookTos AI creates hooks for{" "}
               <span className="bg-gradient-to-r from-indigo-300 via-violet-300 to-emerald-300 bg-clip-text text-transparent">
                 Reels, TikTok, and Shorts.
               </span>
