@@ -42,6 +42,17 @@ export async function generateMetadata({
     path: "/hooks",
   });
 
+  if (platform === "instagram-reels" && hookType === "curiosity") {
+    return buildMetadata({
+      title: "Curiosity Gap Hooks for Relationship Reels",
+      description:
+        "Write respectful curiosity-gap hooks for relationship advice Reels, with specific situations and honest payoffs that invite reflection.",
+      path: `/hooks/${platform}/${hookType}`,
+      type: "article",
+      noindex: page.qualityScore < 70,
+    });
+  }
+
   const title = `${page.platform.name} ${page.hookType.name} Hook Frameworks`;
   const titleWithExamples =
     title.length < 37 ? `${title} Examples` : title;
@@ -75,6 +86,24 @@ export default async function HookTypePage({ params }: PageProps) {
         ? `${item.hookTypeSlug.replace(/-/g, " ")} hooks for ${page.platform.name}`
         : `${page.hookType.name} hooks for ${item.platformSlug.replace(/-/g, " ")}`,
   }));
+  const isRelationshipCuriosityPage =
+    platform === "instagram-reels" && hookType === "curiosity";
+  const relationshipHooks = [
+    "The question I ask before assuming what [delayed reply] means.",
+    "What changed when I replaced [assumption] with [open question]?",
+    "One detail about [relationship pattern] I misunderstood at first.",
+    "Before you react to [situation], notice this [specific cue].",
+    "I used to read [behavior] as [meaning]; then I learned [context].",
+    "What [boundary] can sound like without turning it into blame.",
+    "A calmer way to ask for [need] during [conversation].",
+    "This small shift changed how I handle [recurring disagreement].",
+  ];
+  if (isRelationshipCuriosityPage) {
+    relatedLinks.push({
+      href: "/hooks/instagram-reels/relationship-mental-health",
+      label: "Relationship and mental-health Reel hooks",
+    });
+  }
 
   return (
     <main className="min-h-screen bg-[#0B0F17] px-4 pb-20 pt-12 text-slate-100 sm:px-6 sm:pt-16 lg:px-8">
@@ -113,7 +142,9 @@ export default async function HookTypePage({ params }: PageProps) {
               {page.platform.name.toUpperCase()} HOOK PLAYBOOK
             </span>
             <h1 className="mt-6 max-w-2xl text-balance text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
-              {page.hookType.name} Hooks for {page.platform.name}
+              {isRelationshipCuriosityPage
+                ? "Curiosity Gap Hooks for Relationship Reels"
+                : `${page.hookType.name} Hooks for ${page.platform.name}`}
             </h1>
             <p className="mt-6 text-left text-base leading-7 text-slate-300 sm:text-lg sm:leading-8">
               For {page.platform.name},{" "}
@@ -177,6 +208,35 @@ export default async function HookTypePage({ params }: PageProps) {
             ))}
           </div>
         </section>
+
+        {isRelationshipCuriosityPage && (
+          <section className="mx-auto mt-14 max-w-4xl">
+            <h2 className="text-2xl font-extrabold text-white sm:text-3xl">
+              Curiosity Gap Hooks for Relationship Advice Reels
+            </h2>
+            <p className="mt-3 leading-7 text-slate-300">
+              Use a specific situation to invite reflection, then answer the
+              question with care. These prompts are not diagnoses or substitutes
+              for professional mental-health support.
+            </p>
+            <ul className="mt-5 grid gap-3">
+              {relationshipHooks.map((hook) => (
+                <li
+                  key={hook}
+                  className="rounded-xl border border-slate-800 bg-[#101722] p-5 font-semibold leading-7 text-white"
+                >
+                  {hook}
+                </li>
+              ))}
+            </ul>
+            <Link
+              href="/hooks/instagram-reels/relationship-mental-health"
+              className="mt-5 inline-flex text-sm font-semibold text-blue-300 hover:text-blue-200"
+            >
+              Explore relationship and mental-health Reel hooks
+            </Link>
+          </section>
+        )}
 
         <section className="mx-auto mt-14 grid max-w-4xl gap-5 md:grid-cols-2">
           <article className="rounded-2xl border border-slate-800 bg-[#101722] p-6">

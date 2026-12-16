@@ -11,9 +11,9 @@ const config: Config = {
     extend: {
       colors: {
         accent: {
-          DEFAULT: "#4F46E5",
-          light: "#818CF8",
-          dark: "#3730A3",
+          DEFAULT: "white",
+          light: "white",
+          dark: "black",
         },
       },
       fontFamily: {

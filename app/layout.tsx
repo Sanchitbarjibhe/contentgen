@@ -8,7 +8,6 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ConsentBanner from "@/components/ConsentBanner";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
-import GoogleTagManager from "@/components/GoogleTagManager";
 import JsonLd from "@/components/JsonLd";
 import {
   organizationSchema,
@@ -17,6 +16,8 @@ import {
 import { SITE } from "@/lib/seo/config";
 import { hasClerkConfiguration } from "@/lib/clerk-config";
 import { Analytics } from "@vercel/analytics/next"
+import { GoogleTagManager } from '@next/third-parties/google'
+
 
 const inter = Inter({
   subsets: ["latin"],
@@ -97,6 +98,8 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
+  const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID?.trim();
+
   return (
     <html lang="en" className="dark">
       <body
@@ -109,7 +112,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             websiteSchema,
           ]}
         />
-        <GoogleTagManager />
+        <GoogleTagManager
+          gtmId={GTM_ID}
+          gtmScriptUrl="https://www.googletagmanager.com/gtm.js"
+        />
         <GoogleAnalytics />
         {hasClerkConfiguration() ? (
           <ClerkProvider appearance={{ variables: { colorPrimary: "#4F46E5" } }}>

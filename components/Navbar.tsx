@@ -471,7 +471,7 @@ export default function Navbar() {
             aria-current={pathname === "/dashboard" ? "page" : undefined}
             className="group hidden min-h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/15 bg-[#4F46E5] px-4 text-sm font-bold text-white transition-colors hover:bg-[#4338CA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300 md:inline-flex"
           >
-            Try Hooktos AI
+            Try HookTos AI
             <ArrowUpRight
               aria-hidden="true"
               className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
@@ -613,7 +613,7 @@ export default function Navbar() {
               aria-current={pathname === "/dashboard" ? "page" : undefined}
               className="group inline-flex min-h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/15 bg-[#4F46E5] px-4 text-sm font-bold text-white transition-colors hover:bg-[#4338CA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300"
             >
-              Try Hooktos AI
+              Try HookTos AI
               <ArrowUpRight
                 aria-hidden="true"
                 className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"

@@ -1,5 +1,6 @@
 import Script from "next/script";
 
+
 const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID?.trim();
 
 export default function GoogleTagManager() {
