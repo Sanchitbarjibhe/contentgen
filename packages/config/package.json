@@ -1,0 +1,11 @@
+{
+  "name": "@hooktos/config",
+  "version": "1.0.0",
+  "private": true,
+  "exports": {
+    ".": "./index.ts",
+    "./social": "./social.ts",
+    "./site": "./site.ts",
+    "./auth": "./auth.ts"
+  }
+}

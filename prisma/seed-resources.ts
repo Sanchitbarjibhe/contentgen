@@ -1,7 +1,7 @@
-import { nicheResources } from "../data/niche-resources";
-import { resources } from "../data/resources";
-import { prisma } from "../lib/prisma";
-import { toCreatorResourceData } from "../lib/creator-resources";
+import { nicheResources } from "../apps/web/src/data/niche-resources";
+import { resources } from "../apps/web/src/data/resources";
+import { prisma } from "@hooktos/db";
+import { toCreatorResourceData } from "../apps/web/src/lib/creator-resources";
 
 const allResources = [...resources, ...nicheResources];
 

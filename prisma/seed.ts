@@ -1,4 +1,4 @@
-import { prisma } from "../lib/prisma";
+import { prisma } from "@hooktos/db";
 import { seedCreatorResources } from "./seed-resources";
 
 const listings = [

@@ -60,3 +60,33 @@ Requirements:
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+# HookTos Monorepo
+
+## Workspaces
+
+- `apps/web`: public marketing, SEO, blog, resources, hooks, marketplace, pricing, legal, and public API routes.
+- `apps/app`: private Clerk/dashboard workspace. It has no public footer or crawlable marketing layout.
+- `packages/*`: shared configuration, UI, types, and utilities.
+
+## Commands
+
+- Install: `npm install`
+- Development web: `npm run dev:web`
+- Development app: `npm run dev:app`
+- Typecheck all: `npm run typecheck`
+- Lint all: `npm run lint`
+- Build web: `npm run build:web`
+- Build app: `npm run build:app`
+- Build all: `npm run build`
+- Prisma push: `npx prisma db push`
+- Prisma seed: `npx prisma db seed`
+
+## Vercel
+
+- Public web project Root Directory: `apps/web`
+- Private app project Root Directory: `apps/app`
+- Set `NEXT_PUBLIC_APP_URL` on the web project to the app deployment origin (for example `https://app.hooktos.com`).
+- Set database, Clerk, Razorpay, Stripe, and analytics variables in both deployments when their features are used.
+
+Keep `RAZORPAY_KEY_SECRET` and `RAZORPAY_WEBHOOK_SECRET` server-only. Public API routes must remain in server route handlers under `src/app/api`.

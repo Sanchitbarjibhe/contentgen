@@ -1,0 +1,12 @@
+{
+  "name": "@hooktos/utils",
+  "version": "1.0.0",
+  "private": true,
+  "exports": {
+    ".": "./index.ts"
+  },
+  "dependencies": {
+    "clsx": "^2.1.1",
+    "tailwind-merge": "^2.5.2"
+  }
+}

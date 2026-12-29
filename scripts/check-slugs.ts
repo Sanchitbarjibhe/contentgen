@@ -15,7 +15,7 @@ function checkSlug(label: string, slug: string) {
   }
 }
 
-const blogDir = path.join(process.cwd(), "content", "blogs");
+const blogDir = path.join(process.cwd(), "apps", "web", "src", "content", "blogs");
 if (fs.existsSync(blogDir)) {
   for (const file of fs.readdirSync(blogDir)) {
     if (!/\.(md|mdx)$/i.test(file)) continue;
