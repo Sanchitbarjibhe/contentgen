@@ -13,6 +13,7 @@ import {
 import { buildMetadata } from "@/lib/seo/metadata";
 import JsonLd from "@/components/seo/JsonLd";
 import { breadcrumbSchema, faqSchema, itemListSchema } from "@/lib/seo/schema";
+import { webPath } from "@hooktos/config/site";
 
 interface PageProps {
   params: Promise<{ category: string }>;
@@ -59,7 +60,7 @@ export default async function MarketplaceCategoryPage({ params }: PageProps) {
     name: listing.name,
     url:
       getSafeExternalUrl(listing.websiteUrl) ??
-      `/marketplace/${category.slug}`,
+      webPath(`/marketplace/${category.slug}`),
   }));
 
   return (
@@ -67,9 +68,9 @@ export default async function MarketplaceCategoryPage({ params }: PageProps) {
       <JsonLd
         data={[
           breadcrumbSchema([
-            { name: "Home", url: "/" },
-            { name: "Marketplace", url: "/marketplace" },
-            { name: category.label, url: `/marketplace/${category.slug}` },
+            { name: "Home", url: webPath("/") },
+            { name: "Marketplace", url: webPath("/marketplace") },
+            { name: category.label, url: webPath(`/marketplace/${category.slug}`) },
           ]),
           faqSchema(
             category.faqs.map((faq) => ({
@@ -96,11 +97,11 @@ export default async function MarketplaceCategoryPage({ params }: PageProps) {
 
       <div className="mx-auto max-w-7xl px-4 pb-20 pt-8 sm:px-6 sm:pt-12 lg:px-8">
         <nav aria-label="Breadcrumb" className="mb-7 flex items-center gap-2 text-sm text-slate-400">
-          <Link className="transition hover:text-purple-300" href="/">
+          <Link className="transition hover:text-purple-300" href="/web">
             Home
           </Link>
           <span aria-hidden="true">/</span>
-          <Link className="transition hover:text-purple-300" href="/marketplace">
+          <Link className="transition hover:text-purple-300" href={webPath("/marketplace")}>
             Marketplace
           </Link>
           <span aria-hidden="true">/</span>
@@ -191,7 +192,7 @@ export default async function MarketplaceCategoryPage({ params }: PageProps) {
                   ) : (
                     <Link
                       className="mt-4 inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-700 bg-slate-800/80 px-4 text-sm font-semibold text-white transition hover:border-purple-400/60 hover:bg-slate-800"
-                      href="/marketplace"
+                      href={webPath("/marketplace")}
                     >
                       Explore marketplace
                     </Link>
@@ -260,7 +261,7 @@ export default async function MarketplaceCategoryPage({ params }: PageProps) {
               .map((item) => (
                 <Link
                   key={item.slug}
-                  href={`/marketplace/${item.slug}`}
+                  href={webPath(`/marketplace/${item.slug}`)}
                   className="rounded-full border border-slate-700 px-4 py-2 text-sm text-slate-300 transition hover:border-purple-400/60 hover:text-white"
                 >
                   {item.label}

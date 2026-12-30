@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Search, Sparkles } from "lucide-react";
 import Link from "next/link";
+import { webPath } from "@hooktos/config/site";
 import {
   RESOURCE_CATEGORY_LABELS,
   isPersistedCreatorResource,
@@ -11,7 +12,6 @@ import {
   type ResourceCategory,
 } from "@/data/resources";
 import ResourceCard from "@/components/resources/ResourceCard";
-import { webPath } from "@hooktos/config/site";
 
 type ResourceFilter = "all" | ResourceCategory;
 
@@ -168,7 +168,7 @@ export default function ResourceHub({
             Need examples?{" "}
             <Link
               className="font-semibold text-indigo-300 underline decoration-indigo-400/50 underline-offset-4 hover:text-white"
-              href="/blog/10-viral-hooks-for-reels"
+              href={webPath("/blog/10-viral-hooks-for-reels")}
             >
               Explore Instagram Reels hook ideas and examples
             </Link>

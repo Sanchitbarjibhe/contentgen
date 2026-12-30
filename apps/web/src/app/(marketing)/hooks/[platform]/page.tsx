@@ -5,6 +5,7 @@ import JsonLd from "@/components/seo/JsonLd";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { breadcrumbSchema, itemListSchema } from "@/lib/seo/schema";
 import { HOOK_TYPES, PLATFORMS, getHookPage } from "@/lib/hook-pages";
+import { webPath } from "@hooktos/config/site";
 
 type PageProps = {
   params: Promise<{ platform: string }>;
@@ -42,23 +43,23 @@ export default async function HookPlatformPage({ params }: PageProps) {
       <JsonLd
         data={[
           breadcrumbSchema([
-            { name: "Home", url: "/" },
-            { name: "Hooks", url: "/hooks" },
-            { name: platform.name, url: `/hooks/${platform.slug}` },
+            { name: "Home", url: webPath("/") },
+            { name: "Hooks", url: webPath("/hooks") },
+            { name: platform.name, url: webPath(`/hooks/${platform.slug}`) },
           ]),
           itemListSchema(
             `${platform.name} hook guides`,
             availableTypes.map((hookType) => ({
               name: `${hookType.name} hooks for ${platform.name}`,
-              url: `/hooks/${platform.slug}/${hookType.slug}`,
+              url: webPath(`/hooks/${platform.slug}/${hookType.slug}`),
             })),
           ),
         ]}
       />
       <nav aria-label="Breadcrumb" className="text-sm text-slate-400">
-        <Link className="hover:text-white" href="/">Home</Link>
+        <Link className="hover:text-white" href="/web">Home</Link>
         <span className="px-2">/</span>
-        <Link className="hover:text-white" href="/hooks">Hooks</Link>
+        <Link className="hover:text-white" href={webPath("/hooks")}>Hooks</Link>
         <span className="px-2">/</span>
         <span className="text-slate-200">{platform.name}</span>
       </nav>
@@ -74,7 +75,7 @@ export default async function HookPlatformPage({ params }: PageProps) {
         {availableTypes.map((hookType) => (
           <Link
             key={hookType.slug}
-            href={`/hooks/${platform.slug}/${hookType.slug}`}
+            href={webPath(`/hooks/${platform.slug}/${hookType.slug}`)}
             className="rounded-xl border border-slate-800 bg-slate-900/60 p-5 transition hover:border-purple-500/50"
           >
             <h2 className="font-bold text-white">{hookType.name} hooks</h2>

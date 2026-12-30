@@ -5,7 +5,7 @@ import { buildMetadata } from '@/lib/seo/metadata';
 import { BlogPosts } from '@/lib/BlogPosts';
 import { breadcrumbSchema } from '@/lib/seo/schema';
 import JsonLd from '@/components/seo/JsonLd';
-import { APP_URL } from "@/lib/app-url";
+import { webPath } from "@hooktos/config/site";
 
 
 export const metadata: Metadata = buildMetadata({
@@ -19,8 +19,8 @@ export default function BlogListingPage() {
         <main className="min-h-screen bg-transparent px-4 py-16 text-slate-100 selection:bg-purple-500 selection:text-white sm:px-6 lg:px-8">
             <JsonLd
                 data={breadcrumbSchema([
-                    { name: 'Home', url: '/' },
-                    { name: 'Blog', url: '/blog' },
+                    { name: 'Home', url: webPath("/") },
+                    { name: 'Blog', url: webPath("/blog") },
                 ])}
             />
             {/* Header Section */}
@@ -37,13 +37,13 @@ export default function BlogListingPage() {
             </div>
 
             <nav aria-label="Related creator tools" className="mx-auto mt-8 flex max-w-4xl flex-wrap justify-center gap-x-6 gap-y-3 text-sm">
-                <Link className="text-blue-300 hover:text-blue-200" href="/hooks">
+                <Link className="text-blue-300 hover:text-blue-200" href={webPath("/hooks")}>
                     Explore AI hook frameworks
                 </Link>
-                <Link className="text-blue-300 hover:text-blue-200" href="/marketplace">
+                <Link className="text-blue-300 hover:text-blue-200" href={webPath("/marketplace")}>
                     Browse the creator business marketplace
                 </Link>
-                <Link className="text-blue-300 hover:text-blue-200" href={APP_URL}>
+                <Link className="text-blue-300 hover:text-blue-200" href="/">
                     Open the AI content dashboard
                 </Link>
             </nav>
@@ -53,7 +53,7 @@ export default function BlogListingPage() {
                 {BlogPosts.map((post: any) => (
                     <Link
                         key={post.slug}
-                        href={`/blog/${post.slug}`}
+                        href={webPath(`/blog/${post.slug}`)}
                         className="group block p-6 sm:p-8 rounded-2xl bg-slate-900/50 border border-slate-800/80 backdrop-blur-sm hover:border-purple-500/50 hover:bg-slate-900/80 transition-all duration-300 shadow-lg hover:shadow-purple-500/10"
                     >
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">

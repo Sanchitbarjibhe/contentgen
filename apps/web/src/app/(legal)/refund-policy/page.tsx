@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { webPath } from "@hooktos/config/site";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { SUPPORT_EMAIL } from "@/lib/seo/config";
 
@@ -42,11 +43,11 @@ export default function RefundPolicyPage() {
         <p className="mt-6 text-base leading-7 text-slate-300">
           This policy explains how cancellations and refund requests are handled for
           HookTos AI digital products and services. It should be read with our{" "}
-          <Link className="text-indigo-300 underline underline-offset-4" href="/terms-of-service">
+          <Link className="text-indigo-300 underline underline-offset-4" href={webPath("/terms-of-service")}>
             Terms of Service
           </Link>{" "}
           and our{" "}
-          <Link className="text-indigo-300 underline underline-offset-4" href="/privacy-policy">
+          <Link className="text-indigo-300 underline underline-offset-4" href={webPath("/privacy-policy")}>
             Privacy Policy
           </Link>
           .

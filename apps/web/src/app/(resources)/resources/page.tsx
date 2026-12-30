@@ -9,6 +9,7 @@ import {
   getPremiumResourceCard,
   isPremiumResourceUnlockedForRequest,
 } from "@/data/premium-resources.server";
+import { webPath } from "@hooktos/config/site";
 
 const pageTitle = "Creator Resource Hub & Swipe Files";
 const pageDescription =
@@ -38,10 +39,10 @@ export default async function ResourcesPage() {
   const structuredData = collectionPageSchema({
     name: pageTitle,
     description: pageDescription,
-    url: "/resources",
+    url: webPath("/resources"),
     items: allResources.map((resource) => ({
       name: resource.title,
-      url: `/resources/${resource.category}/${resource.slug}`,
+      url: webPath(`/resources/${resource.category}/${resource.slug}`),
     })),
   });
 

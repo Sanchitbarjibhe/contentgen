@@ -15,7 +15,7 @@ import { marketplaceCategories } from "@/optimizations/SEO/marketplace-categorie
 import { buildMetadata } from "@/lib/seo/metadata";
 import JsonLd from "@/components/seo/JsonLd";
 import { breadcrumbSchema } from "@/lib/seo/schema";
-import { APP_URL } from "@/lib/app-url";
+import { webPath } from "@hooktos/config/site";
 
 export const metadata: Metadata = buildMetadata({
   title: 'Creator Business Marketplace and Directory',
@@ -36,8 +36,8 @@ export default async function MarketplacePage() {
     <main className="relative isolate overflow-hidden bg-transparent text-slate-100">
       <JsonLd
         data={breadcrumbSchema([
-          { name: "Home", url: "/" },
-          { name: "Marketplace", url: "/marketplace" },
+          { name: "Home", url: webPath("/") },
+          { name: "Marketplace", url: webPath("/marketplace") },
         ])}
       />
       <div
@@ -52,7 +52,7 @@ export default async function MarketplacePage() {
         <ScarcityBanner stats={freeListingStats} listings={businessListings} />
 
         <nav aria-label="Breadcrumb" className="mb-5 text-sm text-slate-400">
-          <Link className="hover:text-white" href="/">Home</Link>
+          <Link className="hover:text-white" href="/web">Home</Link>
           <span aria-hidden="true" className="px-2">/</span>
           <span aria-current="page" className="text-slate-200">Marketplace</span>
         </nav>
@@ -61,7 +61,7 @@ export default async function MarketplacePage() {
           {Object.values(marketplaceCategories).map((category) => (
             <Link
               className="rounded-full border border-slate-700 bg-slate-900/70 px-3 py-2 text-xs font-medium text-slate-300 transition hover:border-purple-400/60 hover:text-white sm:text-sm"
-              href={`/marketplace/${category.slug}`}
+              href={webPath(`/marketplace/${category.slug}`)}
               key={category.slug}
             >
               {category.label}
@@ -108,7 +108,7 @@ export default async function MarketplacePage() {
               />
               <Link
                 className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/60 px-5 text-sm font-semibold text-slate-200 transition hover:border-slate-500 hover:bg-slate-800"
-                href="/blog"
+                href={webPath("/blog")}
               >
                 Read creator growth guides
                 <ArrowDown aria-hidden="true" className="size-4 -rotate-90" />
@@ -123,10 +123,10 @@ export default async function MarketplacePage() {
           aria-label="Related creator tools"
           className="mb-12 flex flex-wrap justify-center gap-x-6 gap-y-3 border-t border-slate-800/70 py-8 text-sm"
         >
-          <Link className="text-blue-300 hover:text-blue-200" href="/hooks">
+          <Link className="text-blue-300 hover:text-blue-200" href={webPath("/hooks")}>
             Explore AI hook frameworks
           </Link>
-          <Link className="text-blue-300 hover:text-blue-200" href={APP_URL}>
+          <Link className="text-blue-300 hover:text-blue-200" href="/">
             Open the AI content dashboard
           </Link>
         </nav>

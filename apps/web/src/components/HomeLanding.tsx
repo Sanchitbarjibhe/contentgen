@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { APP_URL } from "@/lib/app-url";
+import { webPath } from "@hooktos/config/site";
 import {
   ArrowDown,
   ArrowRight,
@@ -57,28 +57,28 @@ const frameworks = [
   {
     title: "Storytelling",
     description: "Start in a moment, build tension, and lead to an earned takeaway.",
-    href: "/hooks/instagram-reels/storytelling",
+    href: webPath("/hooks/instagram-reels/storytelling"),
     label: "PERSONAL STORY",
     icon: MessageSquareText,
   },
   {
     title: "Curiosity gap",
     description: "Open a question your audience wants answered, then deliver the payoff.",
-    href: "/hooks/instagram-reels/curiosity",
+    href: webPath("/hooks/instagram-reels/curiosity"),
     label: "OPEN LOOP",
     icon: Eye,
   },
   {
     title: "Negative framing",
     description: "Call out a real risk and turn it into a useful, constructive lesson.",
-    href: "/hooks/instagram-reels/negativity-bias",
+    href: webPath("/hooks/instagram-reels/negativity-bias"),
     label: "PATTERN INTERRUPT",
     icon: Target,
   },
   {
     title: "Visual hooks",
     description: "Pair a clear opening line with an attention-grabbing first frame.",
-    href: "/hooks/instagram-reels",
+    href: webPath("/hooks/instagram-reels"),
     label: "FIRST FRAME",
     icon: Clapperboard,
   },
@@ -151,13 +151,13 @@ export default function HomeLanding() {
 
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
               <Link
-                href={APP_URL}
+                href="/"
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-indigo-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-950/50 transition hover:bg-indigo-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
               >
                 Try HookTos AI <ArrowRight className="size-4" />
               </Link>
               <Link
-                href="/hooks"
+                href={webPath("/hooks")}
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-6 py-3 text-sm font-semibold text-slate-200 transition hover:border-white/20 hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
               >
                 Explore hook playbooks <ChevronRight className="size-4" />
@@ -315,7 +315,7 @@ export default function HomeLanding() {
                 Explore playbooks for the kind of opening your next video needs.
               </p>
             </div>
-            <Link href="/hooks" className="inline-flex items-center gap-2 text-sm font-semibold text-indigo-300 transition hover:text-indigo-200">
+            <Link href={webPath("/hooks")} className="inline-flex items-center gap-2 text-sm font-semibold text-indigo-300 transition hover:text-indigo-200">
               Browse all playbooks <ArrowRight className="size-4" />
             </Link>
           </div>
@@ -367,7 +367,7 @@ export default function HomeLanding() {
               ))}
             </ul>
             <Link
-              href={APP_URL}
+              href="/"
               className="mt-8 inline-flex min-h-11 items-center gap-2 rounded-lg bg-indigo-500 px-5 py-3 text-sm font-bold text-white transition hover:bg-indigo-400"
             >
               Try HookTos AI <ArrowRight className="size-4" />
@@ -498,7 +498,7 @@ export default function HomeLanding() {
               Your workspace is available directly from the main site.
             </p>
             <Link
-              href={APP_URL}
+              href="/"
               className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-indigo-500 px-5 py-3 text-sm font-bold text-white transition hover:bg-indigo-400"
             >
               Try HookTos AI <ArrowRight className="size-4" />

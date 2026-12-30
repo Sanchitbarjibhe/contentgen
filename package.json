@@ -7,13 +7,14 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "npm run dev --workspace=@hooktos/web",
+    "dev": "npm run dev --workspace=@hooktos/app",
     "dev:web": "npm run dev --workspace=@hooktos/web",
     "dev:app": "npm run dev --workspace=@hooktos/app",
-    "start": "npm run start --workspace=@hooktos/web",
+    "start": "npm run start --workspace=@hooktos/app",
     "lint": "npm run lint --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "build": "npm run build --workspace=@hooktos/web && npm run build --workspace=@hooktos/app",
+    "build": "npm run build --workspace=@hooktos/app",
+    "build:all": "npm run build --workspace=@hooktos/web && npm run build --workspace=@hooktos/app",
     "build:web": "npm run build --workspace=@hooktos/web",
     "build:app": "npm run build --workspace=@hooktos/app",
     "postinstall": "prisma generate",

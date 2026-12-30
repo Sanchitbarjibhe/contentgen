@@ -6,6 +6,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ANALYTICS_CONSENT_KEY, updateAnalyticsConsent } from '@hooktos/ui/gtag';
+import { webPath } from '@hooktos/config/site';
 import { SUPPORT_EMAIL } from '@/lib/seo/config';
 
 export default function ConsentBanner() {
@@ -31,8 +32,8 @@ export default function ConsentBanner() {
       <p>
         We use essential browser storage and, if enabled, analytics to improve HookTos AI.
         Read our{' '}
-        <Link href="/cookie-policy" className="underline">Cookie Policy</Link> and{' '}
-        <Link href="/privacy-policy" className="underline">Privacy Policy</Link>. Questions?{' '}
+        <Link href={webPath("/cookie-policy")} className="underline">Cookie Policy</Link> and{' '}
+        <Link href={webPath("/privacy-policy")} className="underline">Privacy Policy</Link>. Questions?{' '}
         <a href={`mailto:${SUPPORT_EMAIL}?subject=Privacy%20question`} className="underline">
           {SUPPORT_EMAIL}
         </a>

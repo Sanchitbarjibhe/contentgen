@@ -21,7 +21,11 @@ type CTASectionProps = {
 };
 
 function webHref(href: string) {
-    return /^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i.test(href)
+    return /^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i.test(href) ||
+        href === "/dashboard" ||
+        href.startsWith("/dashboard/") ||
+        href === "/web" ||
+        href.startsWith("/web/")
         ? href
         : webPath(href);
 }

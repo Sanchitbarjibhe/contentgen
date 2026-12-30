@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { webPath } from "@hooktos/config/site";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { SITE, SUPPORT_EMAIL } from "@/lib/seo/config";
 
@@ -45,7 +46,7 @@ export default function CookiePolicyPage() {
             {SITE.webUrl}
           </a>
           . For broader data practices, read our{" "}
-          <Link className="text-indigo-300 underline underline-offset-4" href="/privacy-policy">
+          <Link className="text-indigo-300 underline underline-offset-4" href={webPath("/privacy-policy")}>
             Privacy Policy
           </Link>
           .

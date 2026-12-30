@@ -13,7 +13,7 @@ import { buildMetadata } from "@/lib/seo/metadata";
 import { autoLink } from "@/lib/seo/autoLink";
 import { SITE } from "@/lib/seo/config";
 import RelatedLinks from "@/components/seo/RelatedLinks";
-import { APP_URL } from "@/lib/app-url";
+import { webPath } from "@hooktos/config/site";
 
 interface BlogProps {
     params: Promise<{ slug: string }>;
@@ -36,11 +36,18 @@ interface FaqItem {
     answer: string;
 }
 
-const BLOG_DIRECTORIES = [
-    path.join(process.cwd(), "src", "content", "blogs"),
-    path.join(process.cwd(), "src", "content", "blog"),
-    path.join(process.cwd(), "app", "blog"),
+const WEB_CONTENT_ROOTS = [
+    ...new Set([
+        path.join(process.cwd(), "src", "content"),
+        path.resolve(process.cwd(), "..", "web", "src", "content"),
+        path.resolve(process.cwd(), "apps", "web", "src", "content"),
+    ].filter(fs.existsSync)),
 ];
+const BLOG_DIRECTORIES = WEB_CONTENT_ROOTS.flatMap((contentRoot) => [
+    path.join(contentRoot, "blogs"),
+    path.join(contentRoot, "blog"),
+    path.resolve(contentRoot, "..", "app", "blog"),
+]);
 
 function normalizeSlug(slug: string) {
     let decodedSlug = slug;
@@ -463,9 +470,9 @@ export default async function SingleBlogPost({ params }: BlogProps) {
         <main className="min-h-screen bg-slate-950 text-slate-100">
             <article className="max-w-4xl mx-auto px-6 py-12">
                 <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-2 text-sm text-slate-400">
-                    <Link className="hover:text-purple-300" href="/">Home</Link>
+                    <Link className="hover:text-purple-300" href="/web">Home</Link>
                     <span aria-hidden="true">/</span>
-                    <Link className="hover:text-purple-300" href="/blog">Blog</Link>
+                    <Link className="hover:text-purple-300" href={webPath("/blog")}>Blog</Link>
                     <span aria-hidden="true">/</span>
                     <span aria-current="page" className="text-slate-200">{displayTitle}</span>
                 </nav>
@@ -512,10 +519,10 @@ export default async function SingleBlogPost({ params }: BlogProps) {
                 <RelatedLinks
                     title="Related HookTos resources"
                     links={[
-                        { href: "/hooks/instagram-reels", label: "Instagram Reels hook guides" },
-                        { href: "/hooks/tiktok", label: "TikTok hook guides" },
-                        { href: "/hooks/youtube-shorts", label: "YouTube Shorts hook guides" },
-                        { href: "/marketplace", label: "Explore creator businesses" },
+                        { href: webPath("/hooks/instagram-reels"), label: "Instagram Reels hook guides" },
+                        { href: webPath("/hooks/tiktok"), label: "TikTok hook guides" },
+                        { href: webPath("/hooks/youtube-shorts"), label: "YouTube Shorts hook guides" },
+                        { href: webPath("/marketplace"), label: "Explore creator businesses" },
                     ]}
                 />
                 <aside className="mt-12 overflow-hidden rounded-3xl border border-purple-400/30 bg-gradient-to-br from-purple-950 via-slate-900 to-blue-950 p-7 shadow-2xl shadow-purple-950/30 sm:p-10">
@@ -532,19 +539,19 @@ export default async function SingleBlogPost({ params }: BlogProps) {
                     <div className="mt-6 flex flex-wrap gap-3">
                         <Link
                             className="inline-flex min-h-12 items-center justify-center rounded-xl bg-purple-400 px-6 py-3 font-bold text-slate-950 transition hover:bg-purple-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-200"
-                            href={APP_URL}
+                            href="/"
                         >
                             Generate Hooks
                         </Link>
                         <Link
                             className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-600 bg-slate-900/60 px-6 py-3 font-bold text-slate-100 transition hover:border-purple-300/70 hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-200"
-                            href="/hooks/instagram-reels/curiosity"
+                            href={webPath("/hooks/instagram-reels/curiosity")}
                         >
                             Explore Reels Hook Guides
                         </Link>
                         <Link
                             className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-600 bg-slate-900/60 px-6 py-3 font-bold text-slate-100 transition hover:border-purple-300/70 hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-200"
-                            href="/marketplace"
+                            href={webPath("/marketplace")}
                         >
                             Explore the Marketplace
                         </Link>

@@ -24,6 +24,7 @@ import {
   getPremiumResourceCard,
   isPremiumResourceUnlockedForRequest,
 } from "@/data/premium-resources.server";
+import { webPath } from "@hooktos/config/site";
 
 type PageProps = {
   params: Promise<{ category: string }>;
@@ -160,24 +161,24 @@ export default async function ResourceCategoryPage({ params }: PageProps) {
           collectionPageSchema({
             name: `${label} for Short-Form Video Creators`,
             description: categoryDescriptions[category],
-            url: path,
+            url: webPath(path),
             items: categoryResources.map((resource) => ({
               name: resource.title,
-              url: `${path}/${resource.slug}`,
+              url: webPath(`${path}/${resource.slug}`),
             })),
           }),
           breadcrumbSchema([
-            { name: "Home", url: "/" },
-            { name: "Resources", url: "/resources" },
-            { name: label, url: path },
+            { name: "Home", url: webPath("/") },
+            { name: "Resources", url: webPath("/resources") },
+            { name: label, url: webPath(path) },
           ]),
         ]}
       />
       <div className="mx-auto max-w-7xl">
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-400">
-          <Link className="hover:text-white" href="/">Home</Link>
+          <Link className="hover:text-white" href="/web">Home</Link>
           <span aria-hidden="true">/</span>
-          <Link className="hover:text-white" href="/resources">Resources</Link>
+          <Link className="hover:text-white" href={webPath("/resources")}>Resources</Link>
           <span aria-hidden="true">/</span>
           <span aria-current="page" className="text-slate-200">{label}</span>
         </nav>
@@ -194,7 +195,7 @@ export default async function ResourceCategoryPage({ params }: PageProps) {
           </p>
           <Link
             className="mt-5 inline-flex min-h-10 items-center justify-center rounded-full border border-indigo-400/30 bg-indigo-400/[0.08] px-4 py-2 text-sm font-semibold text-indigo-100 transition hover:border-indigo-300/60 hover:bg-indigo-400/[0.14]"
-            href="/resources"
+            href={webPath("/resources")}
           >
             Browse all resources
           </Link>

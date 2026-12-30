@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, Check, Copy, Sparkles } from "lucide-react";
-import { APP_URL } from "@/lib/app-url";
 
 type HookPreviewProps = {
   hooks: string[];
@@ -132,7 +131,7 @@ export default function HookPreview({
           </p>
         </div>
         <Link
-          href={APP_URL}
+          href="/"
           className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#00E676] px-5 py-3 text-sm font-extrabold text-[#07120d] transition hover:bg-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0d1420]"
         >
           Generating For Free

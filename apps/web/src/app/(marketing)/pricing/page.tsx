@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { APP_URL } from "@/lib/app-url";
 import { SITE } from "@/lib/seo/config";
 
 export const metadata: Metadata = {
@@ -22,13 +21,13 @@ export default function PricingPage() {
           <h2 className="text-xl font-semibold">Free</h2>
           <p className="mt-2 text-3xl font-bold">$0</p>
           <p className="mt-4 text-sm text-slate-400">Starter credits for testing HookTos AI.</p>
-          <Link href={APP_URL} className="mt-6 inline-flex rounded-lg bg-slate-700 px-5 py-3 text-sm font-semibold text-white">Start free</Link>
+          <Link href="/" className="mt-6 inline-flex rounded-lg bg-slate-700 px-5 py-3 text-sm font-semibold text-white">Start free</Link>
         </section>
         <section className="rounded-2xl border border-indigo-400/30 bg-indigo-500/10 p-7">
           <h2 className="text-xl font-semibold">Pro</h2>
           <p className="mt-2 text-3xl font-bold">Flexible</p>
           <p className="mt-4 text-sm text-slate-400">Unlock premium generations and workspace features.</p>
-          <Link href={APP_URL} className="mt-6 inline-flex rounded-lg bg-indigo-500 px-5 py-3 text-sm font-semibold text-white">Open workspace</Link>
+          <Link href="/" className="mt-6 inline-flex rounded-lg bg-indigo-500 px-5 py-3 text-sm font-semibold text-white">Open workspace</Link>
         </section>
       </div>
     </main>

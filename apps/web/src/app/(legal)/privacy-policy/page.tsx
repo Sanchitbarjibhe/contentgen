@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { webPath } from "@hooktos/config/site";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { SITE, SUPPORT_EMAIL } from "@/lib/seo/config";
 
@@ -45,7 +46,7 @@ export default function PrivacyPolicyPage() {
             {SITE.webUrl}
           </a>
           . For browser storage details, see our{" "}
-          <Link className="text-indigo-300 underline underline-offset-4" href="/cookie-policy">
+          <Link className="text-indigo-300 underline underline-offset-4" href={webPath("/cookie-policy")}>
             Cookie Policy
           </Link>
           .
@@ -179,7 +180,7 @@ export default function PrivacyPolicyPage() {
             correction of, deletion of, or a copy of personal information, or to object
             to or restrict certain processing. You can also manage analytics consent
             and browser storage as described in our{" "}
-            <Link className="text-indigo-300 underline underline-offset-4" href="/cookie-policy">
+            <Link className="text-indigo-300 underline underline-offset-4" href={webPath("/cookie-policy")}>
               Cookie Policy
             </Link>
             . To make a privacy request, email us from the account address where

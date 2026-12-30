@@ -29,7 +29,7 @@ export default function WaitlistPage() {
           Join
         </button>
       </form>
-      <Link href="/" className="mt-8 inline-block text-sm text-indigo-300">Back to home</Link>
+      <Link href="/web" className="mt-8 inline-block text-sm text-indigo-300">Back to home</Link>
     </main>
   );
 }

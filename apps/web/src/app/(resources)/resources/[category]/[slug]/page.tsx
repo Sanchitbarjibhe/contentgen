@@ -20,7 +20,7 @@ import ResourceLikeButton from "@/components/resources/ResourceLikeButton";
 import ResourceShareButton from "@/components/resources/ResourceShareButton";
 import PremiumResourceCheckout from "@/components/resources/PremiumResourceCheckout";
 import HooksTemplateBrowser from "@/components/resources/HooksTemplateBrowser";
-import { APP_URL } from "@/lib/app-url";
+import { webPath } from "@hooktos/config/site";
 import { HOOK_TEMPLATE_RECORDS } from "@/data/1000-hooks-template";
 import {
   PREMIUM_PROMPT_PACK_PROMPTS,
@@ -123,7 +123,7 @@ export default async function ResourceDetailPage({ params }: PageProps) {
   if (!resource) notFound();
 
   const categoryLabel = RESOURCE_CATEGORY_LABELS[resource.category];
-  const resourceUrl = `/resources/${resource.category}/${resource.slug}`;
+  const resourceUrl = webPath(`/resources/${resource.category}/${resource.slug}`);
   const isPremium = Boolean(resource.premium && resource.price);
   const isUnlocked = isPremium
     ? await isPremiumResourceUnlockedForRequest(resource.slug)
@@ -155,9 +155,9 @@ export default async function ResourceDetailPage({ params }: PageProps) {
             url: resourceUrl,
           }),
           breadcrumbSchema([
-            { name: "Home", url: "/" },
-            { name: "Resources", url: "/resources" },
-            { name: categoryLabel, url: `/resources/${resource.category}` },
+            { name: "Home", url: webPath("/") },
+            { name: "Resources", url: webPath("/resources") },
+            { name: categoryLabel, url: webPath(`/resources/${resource.category}`) },
             { name: resource.title, url: resourceUrl },
           ]),
         ]}
@@ -165,11 +165,11 @@ export default async function ResourceDetailPage({ params }: PageProps) {
 
       <div className="mx-auto max-w-4xl">
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-400">
-          <Link className="hover:text-white" href="/">Home</Link>
+          <Link className="hover:text-white" href="/web">Home</Link>
           <span aria-hidden="true">/</span>
-          <Link className="hover:text-white" href="/resources">Resources</Link>
+          <Link className="hover:text-white" href={webPath("/resources")}>Resources</Link>
           <span aria-hidden="true">/</span>
-          <Link className="hover:text-white" href={`/resources/${resource.category}`}>{categoryLabel}</Link>
+          <Link className="hover:text-white" href={webPath(`/resources/${resource.category}`)}>{categoryLabel}</Link>
           <span aria-hidden="true">/</span>
           <span aria-current="page" className="text-slate-200">{resource.title}</span>
         </nav>
@@ -388,7 +388,7 @@ export default async function ResourceDetailPage({ params }: PageProps) {
               </p>
             </div>
             <div className="flex shrink-0 flex-col gap-2 sm:w-56">
-              <Link className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-500" href={APP_URL}>
+              <Link className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-500" href="/">
                 Try the Generator <ArrowRight className="size-4" />
               </Link>
               <ResourceEarlyAccessForm />
@@ -396,7 +396,7 @@ export default async function ResourceDetailPage({ params }: PageProps) {
           </div>
         </section>
 
-        <Link className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-slate-400 transition hover:text-white" href="/resources">
+        <Link className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-slate-400 transition hover:text-white" href={webPath("/resources")}>
           <ArrowLeft className="size-4" /> Back to all resources
         </Link>
       </div>

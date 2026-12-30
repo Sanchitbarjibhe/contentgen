@@ -10,6 +10,7 @@ import {
   faqSchema,
 } from "@/lib/seo/schema";
 import { getAllHookPages, getPageContent } from "@/lib/pseo/data";
+import { webPath } from "@hooktos/config/site";
 
 const HookPreview = dynamic(() => import("./HookPreview"), {
   loading: () => (
@@ -71,7 +72,7 @@ export default async function HookTypePage({ params }: PageProps) {
   const page = getPageContent(platform, hookType);
   if (!page) notFound();
 
-  const url = `/hooks/${platform}/${hookType}`;
+  const url = webPath(`/hooks/${platform}/${hookType}`);
   const formulaParts = page.hookType.formula
     .split(/\s*\+\s*/)
     .filter(Boolean);
@@ -80,7 +81,7 @@ export default async function HookTypePage({ params }: PageProps) {
     : [...formulaParts, page.platform.algoNotes[0]];
   const psychology = page.hookType.psychology;
   const relatedLinks = page.related.map((item) => ({
-    href: `/hooks/${item.platformSlug}/${item.hookTypeSlug}`,
+    href: webPath(`/hooks/${item.platformSlug}/${item.hookTypeSlug}`),
     label:
       item.platformSlug === platform
         ? `${item.hookTypeSlug.replace(/-/g, " ")} hooks for ${page.platform.name}`
@@ -100,7 +101,7 @@ export default async function HookTypePage({ params }: PageProps) {
   ];
   if (isRelationshipCuriosityPage) {
     relatedLinks.push({
-      href: "/hooks/instagram-reels/relationship-mental-health",
+      href: webPath("/hooks/instagram-reels/relationship-mental-health"),
       label: "Relationship and mental-health Reel hooks",
     });
   }
@@ -110,9 +111,9 @@ export default async function HookTypePage({ params }: PageProps) {
       <JsonLd
         data={[
           breadcrumbSchema([
-            { name: "Home", url: "/" },
-            { name: "Hooks", url: "/hooks" },
-            { name: page.platform.name, url: `/hooks/${platform}` },
+            { name: "Home", url: webPath("/") },
+            { name: "Hooks", url: webPath("/hooks") },
+            { name: page.platform.name, url: webPath(`/hooks/${platform}`) },
             { name: page.hookType.name, url },
           ]),
           faqSchema(page.faqs),
@@ -126,11 +127,11 @@ export default async function HookTypePage({ params }: PageProps) {
       />
       <div className="mx-auto max-w-6xl">
         <nav aria-label="Breadcrumb" className="text-sm text-slate-400">
-          <Link href="/">Home</Link>
+          <Link href="/web">Home</Link>
           <span className="px-2 text-slate-600">/</span>
-          <Link href="/hooks">Hooks</Link>
+          <Link href={webPath("/hooks")}>Hooks</Link>
           <span className="px-2 text-slate-600">/</span>
-          <Link href={`/hooks/${platform}`}>{page.platform.name}</Link>
+          <Link href={webPath(`/hooks/${platform}`)}>{page.platform.name}</Link>
           <span className="px-2 text-slate-600">/</span>
           <span className="text-slate-300">{page.hookType.name}</span>
         </nav>
@@ -230,7 +231,7 @@ export default async function HookTypePage({ params }: PageProps) {
               ))}
             </ul>
             <Link
-              href="/hooks/instagram-reels/relationship-mental-health"
+              href={webPath("/hooks/instagram-reels/relationship-mental-health")}
               className="mt-5 inline-flex text-sm font-semibold text-blue-300 hover:text-blue-200"
             >
               Explore relationship and mental-health Reel hooks

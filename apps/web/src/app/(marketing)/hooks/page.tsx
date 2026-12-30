@@ -8,7 +8,7 @@ import {
   softwareAppSchema,
 } from "@/lib/seo/schema";
 import { HOOK_TYPES, PLATFORMS } from "@/lib/hook-pages";
-import { APP_URL } from "@/lib/app-url";
+import { webPath } from "@hooktos/config/site";
 
 export const metadata: Metadata = buildMetadata({
   title: "Viral Hook Generator and Creator Guides",
@@ -24,20 +24,20 @@ export default function HooksPage() {
         data={[
           softwareAppSchema(),
           breadcrumbSchema([
-            { name: "Home", url: "/" },
-            { name: "Hooks", url: "/hooks" },
+            { name: "Home", url: webPath("/") },
+            { name: "Hooks", url: webPath("/hooks") },
           ]),
           itemListSchema(
             "Hook generator platforms",
             PLATFORMS.map((platform) => ({
               name: platform.name,
-              url: `/hooks/${platform.slug}`,
+              url: webPath(`/hooks/${platform.slug}`),
             })),
           ),
         ]}
       />
       <nav aria-label="Breadcrumb" className="text-sm text-slate-400">
-        <Link className="hover:text-white" href="/">Home</Link>
+        <Link className="hover:text-white" href="/web">Home</Link>
         <span className="px-2">/</span>
         <span className="text-slate-200">Hooks</span>
       </nav>
@@ -51,7 +51,7 @@ export default function HooksPage() {
         </p>
         <Link
           className="mt-6 inline-flex rounded-xl bg-gradient-to-r from-purple-600 to-blue-600 px-5 py-3 font-semibold text-white"
-          href={APP_URL}
+          href="/"
         >
           Try the hook generator
         </Link>
@@ -65,7 +65,7 @@ export default function HooksPage() {
           {PLATFORMS.map((platform) => (
             <Link
               key={platform.slug}
-              href={`/hooks/${platform.slug}`}
+              href={webPath(`/hooks/${platform.slug}`)}
               className="rounded-xl border border-slate-800 bg-slate-900/60 p-5 transition hover:border-purple-500/50"
             >
               <span className="font-bold text-white">{platform.name}</span>
@@ -79,7 +79,7 @@ export default function HooksPage() {
           {HOOK_TYPES.map((hookType) => (
             <Link
               key={hookType.slug}
-              href={`/hooks/instagram-reels/${hookType.slug}`}
+              href={webPath(`/hooks/instagram-reels/${hookType.slug}`)}
               className="rounded-full border border-slate-700 px-4 py-2 text-sm text-slate-300 hover:border-purple-400"
             >
               {hookType.name}
@@ -91,10 +91,10 @@ export default function HooksPage() {
         aria-label="Related creator resources"
         className="mt-14 flex flex-wrap gap-x-6 gap-y-3 border-t border-slate-800 pt-6 text-sm"
       >
-        <Link className="text-blue-300 hover:text-blue-200" href="/blog">
+        <Link className="text-blue-300 hover:text-blue-200" href={webPath("/blog")}>
           Read short-form content and creator growth guides
         </Link>
-        <Link className="text-blue-300 hover:text-blue-200" href="/marketplace">
+        <Link className="text-blue-300 hover:text-blue-200" href={webPath("/marketplace")}>
           Browse creator businesses and tools
         </Link>
       </nav>

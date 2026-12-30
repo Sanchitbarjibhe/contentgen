@@ -22,7 +22,12 @@ type FrontMatter = {
   cover?: string;
 };
 
-const BLOG_DIR = path.join(process.cwd(), "src", "content", "blogs");
+const BLOG_DIR =
+  [
+    path.join(process.cwd(), "src", "content", "blogs"),
+    path.resolve(process.cwd(), "..", "web", "src", "content", "blogs"),
+    path.resolve(process.cwd(), "apps", "web", "src", "content", "blogs"),
+  ].find(fs.existsSync) ?? path.join(process.cwd(), "src", "content", "blogs");
 
 function readFrontMatter(content: string): FrontMatter {
   const match = content.match(/^---\s*\r?\n([\s\S]*?)\r?\n---/);

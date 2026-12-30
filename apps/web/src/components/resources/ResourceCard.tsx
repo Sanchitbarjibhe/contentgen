@@ -11,7 +11,7 @@ import {
 import ResourceLikeButton from "@/components/resources/ResourceLikeButton";
 import ResourceShareButton from "@/components/resources/ResourceShareButton";
 import PremiumResourceCheckout from "@/components/resources/PremiumResourceCheckout";
-import { APP_URL } from "@/lib/app-url";
+import { webPath } from "@hooktos/config/site";
 
 const categoryStyles = {
   "swipe-files": "border-indigo-400/25 bg-indigo-400/10 text-indigo-200",
@@ -72,7 +72,7 @@ export default function ResourceCard({
     resource.category === "swipe-files"
       ? `${resource.generatorPrompt}\n\n${resource.hook}\n\nMy video topic: `
       : "";
-  const generatorHref = `${APP_URL}?prompt=${encodeURIComponent(generatorPrompt)}`;
+  const generatorHref = `/?prompt=${encodeURIComponent(generatorPrompt)}`;
 
   return (
     <article className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-700/70 bg-slate-900/40 p-5 shadow-xl shadow-black/10 ring-1 ring-white/[0.03] backdrop-blur-xl transition duration-200 hover:-translate-y-0.5 hover:border-indigo-400/30 hover:bg-slate-900/60 sm:p-6">
@@ -248,12 +248,12 @@ export default function ResourceCard({
         )}
         <Link
           className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-slate-400 transition hover:text-white"
-          href={`/resources/${resource.category}/${resource.slug}`}
+          href={webPath(`/resources/${resource.category}/${resource.slug}`)}
         >
           Details <ArrowRight className="size-3.5" />
         </Link>
         <ResourceShareButton
-          href={`/resources/${resource.category}/${resource.slug}`}
+          href={webPath(`/resources/${resource.category}/${resource.slug}`)}
           summary={resource.description}
           title={resource.title}
         />

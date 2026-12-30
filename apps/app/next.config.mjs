@@ -16,69 +16,6 @@ loadEnvConfig(
 );
 Object.assign(process.env, nextLoadedEnv);
 
-const appUrl = (process.env.NEXT_PUBLIC_APP_URL || "https://hooktos.com")
-  .replace(/\/+$/, "");
-const publicWebUrl = (process.env.NEXT_PUBLIC_WEB_URL || "https://hooktos.com")
-  .replace(/\/+$/, "");
-const webDeploymentUrl =
-  process.env.WEB_DEPLOYMENT_URL?.replace(/\/+$/, "") ||
-  (process.env.NODE_ENV === "development" ? "http://localhost:3001" : undefined);
-
-function getOrigin(value) {
-  try {
-    return new URL(value).origin;
-  } catch {
-    return undefined;
-  }
-}
-
-function getVercelOrigin(value) {
-  if (!value) return undefined;
-  return getOrigin(value.includes("://") ? value : `https://${value}`);
-}
-
-if (process.env.VERCEL === "1" && !webDeploymentUrl) {
-  throw new Error("Set WEB_DEPLOYMENT_URL to the apps/web deployment origin.");
-}
-
-if (webDeploymentUrl) {
-  let deploymentOrigin;
-  try {
-    deploymentOrigin = new URL(webDeploymentUrl);
-  } catch {
-    throw new Error("WEB_DEPLOYMENT_URL must be an absolute URL.");
-  }
-  if (
-    deploymentOrigin.protocol !== "https:" &&
-    deploymentOrigin.hostname !== "localhost"
-  ) {
-    throw new Error("WEB_DEPLOYMENT_URL must use HTTPS.");
-  }
-  if (
-    deploymentOrigin.pathname !== "/" ||
-    deploymentOrigin.search ||
-    deploymentOrigin.hash ||
-    deploymentOrigin.username ||
-    deploymentOrigin.password
-  ) {
-    throw new Error("WEB_DEPLOYMENT_URL must contain only the deployment origin.");
-  }
-  const appOrigins = [
-    getOrigin(appUrl),
-    getOrigin(publicWebUrl),
-    getVercelOrigin(process.env.VERCEL_URL),
-    getVercelOrigin(process.env.VERCEL_BRANCH_URL),
-    getVercelOrigin(process.env.VERCEL_PROJECT_PRODUCTION_URL),
-  ].filter(Boolean);
-  if (
-    appOrigins.includes(deploymentOrigin.origin)
-  ) {
-    throw new Error(
-      "WEB_DEPLOYMENT_URL must target the separate apps/web deployment, not an app or public HookTos origin.",
-    );
-  }
-}
-
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   experimental: {
@@ -103,7 +40,7 @@ const nextConfig = {
       {
         source: "/",
         has: [{ type: "query", key: "view", value: "landing" }],
-        destination: `${publicWebUrl}/web`,
+        destination: "/web",
         permanent: false,
       },
       {
@@ -132,6 +69,7 @@ const nextConfig = {
         permanent: true,
       },
       ...[
+        "hook",
         "hooks",
         "blog",
         "resources",
@@ -162,19 +100,6 @@ const nextConfig = {
         source: "/directory/:path*",
         destination: "/web/marketplace/:path*",
         permanent: true,
-      },
-    ];
-  },
-  async rewrites() {
-    if (!webDeploymentUrl) return [];
-    return [
-      {
-        source: "/web",
-        destination: `${webDeploymentUrl}/web`,
-      },
-      {
-        source: "/web/:path*",
-        destination: `${webDeploymentUrl}/web/:path*`,
       },
     ];
   },

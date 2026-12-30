@@ -56,7 +56,7 @@ export default function proxy(request: NextRequest, event: Parameters<NextMiddle
 
 export const config = {
     matcher: [
-        '/((?!_next|api|web(?:/|$)|[^?]*\\.[\\w]+$|_next/image).*)',
+        '/((?!_next|api|web/api(?:/|$)|[^?]*\\.[\\w]+$|_next/image).*)',
         '/api/admin/:path*',
     ],
 };

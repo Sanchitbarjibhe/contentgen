@@ -18,16 +18,22 @@ a creator workspace, and shared packages.
 
 ```sh
 npm install
-npm run dev:web
+npm run dev
 npm run dev:app
+npm run dev:web
 npm run typecheck
 npm run lint
 npm run build
 ```
 
-Set environment variables in the corresponding Vercel project. The Prisma
-schema is at `prisma/schema.prisma`; database migrations and seeding are run
-from the repository root.
+`npm run dev` and `npm run dev:app` run the unified app at `http://localhost:3000`,
+where `/` is the creator workspace and `/web` is the marketing landing page.
+`npm run dev:web` runs the standalone marketing workspace at port 3001; because
+that workspace has `basePath: "/web"`, its root URL intentionally returns 404.
+
+Set environment variables in the Vercel project. The Prisma schema is at
+`prisma/schema.prisma`; database migrations and seeding are run from the
+repository root.
 
 ## Routing and deployment
 
@@ -36,25 +42,16 @@ are served at `https://hooktos.com/web/...` and provide a **Try HookTos AI**
 link back to `/`. `/dashboard` permanently redirects to `/`; `/?view=landing`
 opens `/web`.
 
-Create two Vercel projects from this repository:
-
-1. Workspace/app project: Root Directory `apps/app`; assign `hooktos.com` as
-   its production domain. Optionally add `app.hooktos.com` as an alias that
-   redirects to `hooktos.com`. Set `NEXT_PUBLIC_APP_URL` and
-   `NEXT_PUBLIC_WEB_URL` to `https://hooktos.com`. Set `WEB_DEPLOYMENT_URL` to
-   the public web project's stable Vercel deployment origin, such as
-   `https://<web-project>.vercel.app`.
-2. Public web project: Root Directory `apps/web`; do not assign it a public
-   custom domain. Set `NEXT_PUBLIC_WEB_URL` and `NEXT_PUBLIC_APP_URL` to
-   `https://hooktos.com`. The app project rewrites both `/web` and
-   `/web/:path*` to the separate deployment origin; never set
-   `WEB_DEPLOYMENT_URL` to `https://hooktos.com` or an app-project Vercel
-   domain. The app build rejects a web deployment URL matching configured
-   public origins or Vercel app deployment domains.
+Use one Vercel project and deployment for the monorepo. Set its Root Directory
+to `apps/app` and assign `hooktos.com` to that project. The app deployment
+serves the workspace at `/` and mounts the marketing workspace from `apps/web`
+at `/web` and `/web/*`; it does not proxy to a second deployment. Set
+`NEXT_PUBLIC_APP_URL` and `NEXT_PUBLIC_WEB_URL` to `https://hooktos.com`.
+Do not configure `WEB_DEPLOYMENT_URL` or create a separate production Vercel
+project for `apps/web`.
 
 Configure database, Clerk, payment, and analytics variables as needed.
-`WEB_DEPLOYMENT_URL` is server-side; keep `RAZORPAY_KEY_SECRET` and
-`RAZORPAY_WEBHOOK_SECRET` server-only.
+Keep `RAZORPAY_KEY_SECRET` and `RAZORPAY_WEBHOOK_SECRET` server-only.
 
 ## Optional integrations
 

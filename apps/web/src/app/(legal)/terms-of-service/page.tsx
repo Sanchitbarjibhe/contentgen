@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { webPath } from "@hooktos/config/site";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { SITE, SUPPORT_EMAIL } from "@/lib/seo/config";
 
@@ -52,15 +53,15 @@ export default function TermsPage() {
         <TermsSection id="acceptance" title="1. Acceptance of Terms & Eligibility">
           <p>
             By accessing or using HookTos AI, you agree to these Terms and our{" "}
-              <Link className="text-indigo-300 underline underline-offset-4" href="/privacy-policy">
+              <Link className="text-indigo-300 underline underline-offset-4" href={webPath("/privacy-policy")}>
                 Privacy Policy
               </Link>
               ,{" "}
-              <Link className="text-indigo-300 underline underline-offset-4" href="/cookie-policy">
+              <Link className="text-indigo-300 underline underline-offset-4" href={webPath("/cookie-policy")}>
                 Cookie Policy
               </Link>
               , and{" "}
-            <Link className="text-indigo-300 underline underline-offset-4" href="/refund-policy">
+            <Link className="text-indigo-300 underline underline-offset-4" href={webPath("/refund-policy")}>
               Refund &amp; Cancellation Policy
             </Link>
             . If you do not agree, do not use the service. You must have the legal capacity to
@@ -176,7 +177,7 @@ export default function TermsPage() {
           <p>
             Ending access does not automatically create a refund entitlement. Refunds and
             cancellation requests are handled under our{" "}
-            <Link className="text-indigo-300 underline underline-offset-4" href="/refund-policy">
+            <Link className="text-indigo-300 underline underline-offset-4" href={webPath("/refund-policy")}>
               Refund &amp; Cancellation Policy
             </Link>
             , subject to applicable law.

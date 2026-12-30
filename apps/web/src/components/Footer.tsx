@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { APP_URL } from "@/lib/app-url";
 import { usePathname } from "next/navigation";
 import { ArrowRight, CheckCircle2, Mail, Sparkles } from "lucide-react";
 import { SUPPORT_EMAIL } from "@/lib/seo/config";
+import { webPath } from "@hooktos/config/site";
 import {
   isValidSocialUrl,
   SOCIAL_PROFILES,
@@ -12,30 +12,30 @@ import {
 } from "@hooktos/config/social";
 
 const productLinks = [
-  { href: "/", label: "Home & AI Hook Generator" },
-  { href: "/hooks", label: "Hook Ideas" },
-  { href: "/tools", label: "Creator Tools" },
-  { href: "/pricing", label: "Pricing" },
-  { href: "/audio", label: "Trending Audio" },
-  { href: "/hashtag", label: "Hashtag Explorer" },
-  { href: APP_URL, label: "Creator Workspace" },
+  { href: "/web", label: "Home & AI Hook Generator" },
+  { href: webPath("/hooks"), label: "Hook Ideas" },
+  { href: webPath("/tools"), label: "Creator Tools" },
+  { href: webPath("/pricing"), label: "Pricing" },
+  { href: webPath("/audio"), label: "Trending Audio" },
+  { href: webPath("/hashtag"), label: "Hashtag Explorer" },
+  { href: "/", label: "Creator Workspace" },
 ];
 
 const discoveryLinks = [
-  { href: "/marketplace", label: "Creator Marketplace" },
-  { href: "/claim-spot", label: "List your business" },
-  { href: "/resources", label: "Creator Resource Hub" },
-  { href: "/blog", label: "Guides & Articles" },
-  { href: "/about", label: "About HookTos AI" },
-  { href: "/changelog", label: "What's New" },
-  { href: "/waitlist", label: "Join the waitlist" },
+  { href: webPath("/marketplace"), label: "Creator Marketplace" },
+  { href: webPath("/claim-spot"), label: "List your business" },
+  { href: webPath("/resources"), label: "Creator Resource Hub" },
+  { href: webPath("/blog"), label: "Guides & Articles" },
+  { href: webPath("/about"), label: "About HookTos AI" },
+  { href: webPath("/changelog"), label: "What's New" },
+  { href: webPath("/waitlist"), label: "Join the waitlist" },
 ];
 
 const legalLinks = [
-  { href: "/privacy-policy", label: "Privacy Policy" },
-  { href: "/cookie-policy", label: "Cookie Policy" },
-  { href: "/terms-of-service", label: "Terms of Service" },
-  { href: "/refund-policy", label: "Refund & Cancellation Policy" },
+  { href: webPath("/privacy-policy"), label: "Privacy Policy" },
+  { href: webPath("/cookie-policy"), label: "Cookie Policy" },
+  { href: webPath("/terms-of-service"), label: "Terms of Service" },
+  { href: webPath("/refund-policy"), label: "Refund & Cancellation Policy" },
 ];
 
 function isWorkspaceRoute(pathname: string) {
@@ -123,7 +123,7 @@ export default function Footer() {
             </p>
           </div>
           <Link
-            href={APP_URL}
+            href="/"
             className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-indigo-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-950/30 transition hover:bg-indigo-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300"
           >
             Try HookTos AI
@@ -137,7 +137,7 @@ export default function Footer() {
               HookTos AI
             </h2>
             <Link
-              href="/"
+              href="/web"
               className="inline-flex items-center gap-3 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-300"
             >
               <span className="grid size-10 place-items-center rounded-xl border border-indigo-300/20 bg-indigo-400/10 text-indigo-200">

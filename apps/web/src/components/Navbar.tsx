@@ -13,18 +13,17 @@ import {
   type TrendingHashtag,
 } from "@/lib/trending-data";
 import { ArrowUpRight } from "lucide-react";
-import { APP_URL } from "@/lib/app-url";
 import { webPath } from "@hooktos/config/site";
 
 const links = [
-  { href: "/hooks", label: "Hooks" },
-  { href: "/changelog", label: "What's New" },
-  { href: "/marketplace", label: "Marketplace" },
-  { href: "/pricing", label: "Pricing" },
-  { href: "/resources", label: "Resources" },
-  { href: "/tools", label: "Tools" },
-  { href: "/about", label: "About" },
-  { href: "/blog", label: "Blog" },
+  { href: webPath("/hooks"), label: "Hooks" },
+  { href: webPath("/changelog"), label: "What's New" },
+  { href: webPath("/marketplace"), label: "Marketplace" },
+  { href: webPath("/pricing"), label: "Pricing" },
+  { href: webPath("/resources"), label: "Resources" },
+  { href: webPath("/tools"), label: "Tools" },
+  { href: webPath("/about"), label: "About" },
+  { href: webPath("/blog"), label: "Blog" },
 ];
 
 const platformHashtags = [
@@ -34,7 +33,7 @@ const platformHashtags = [
 ];
 
 function isActiveLink(pathname: string, href: string) {
-  return href === "/blog" || href === "/resources"
+  return href === webPath("/blog") || href === webPath("/resources")
     ? pathname === href || pathname.startsWith(`${href}/`)
     : pathname === href;
 }
@@ -87,7 +86,8 @@ export default function Navbar() {
   const trendingButtonRef = useRef<HTMLButtonElement>(null);
 
   const isTrendingActive =
-    pathname.startsWith("/audio") || pathname.startsWith("/hashtag");
+    pathname.startsWith(webPath("/audio")) ||
+    pathname.startsWith(webPath("/hashtag"));
   const trendingTopics = [...hashtags]
     .sort((a, b) => b.growthRate - a.growthRate)
     .slice(0, 3);
@@ -153,7 +153,7 @@ export default function Navbar() {
       <div className="mx-auto max-w-7xl px-6 sm:px-8">
         <div className="flex items-center justify-between py-4">
           <Link
-            href="/"
+            href="/web"
             className="flex items-center gap-3.5 whitespace-nowrap text-lg font-extrabold tracking-tight"
           >
             <Image
@@ -295,7 +295,7 @@ export default function Navbar() {
                         {trendingTopics.map((topic) => (
                           <li key={topic.id}>
                             <Link
-                              href="/hashtag"
+                              href={webPath("/hashtag")}
                               tabIndex={isTrendingOpen ? 0 : -1}
                               className="group flex items-center justify-between gap-3 rounded-lg py-1 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-[#2962FF]"
                             >
@@ -315,7 +315,7 @@ export default function Navbar() {
                         ))}
                       </ul>
                       <Link
-                        href="/hashtag"
+                        href={webPath("/hashtag")}
                         tabIndex={isTrendingOpen ? 0 : -1}
                         className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[#7FA1FF] transition-colors hover:text-white"
                       >
@@ -360,7 +360,7 @@ export default function Navbar() {
                                 return (
                                   <Link
                                     key={tag}
-                                    href="/hashtag"
+                                    href={webPath("/hashtag")}
                                     tabIndex={isTrendingOpen ? 0 : -1}
                                     title={
                                       hashtag
@@ -378,7 +378,7 @@ export default function Navbar() {
                         ))}
                       </div>
                       <Link
-                        href="/hashtag"
+                        href={webPath("/hashtag")}
                         tabIndex={isTrendingOpen ? 0 : -1}
                         className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[#7FA1FF] transition-colors hover:text-white"
                       >
@@ -437,7 +437,7 @@ export default function Navbar() {
                         ))}
                       </ul>
                       <Link
-                        href="/audio"
+                        href={webPath("/audio")}
                         tabIndex={isTrendingOpen ? 0 : -1}
                         className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[#7FA1FF] transition-colors hover:text-white"
                       >
@@ -470,7 +470,7 @@ export default function Navbar() {
 
 
           <Link
-            href={APP_URL}
+            href="/"
             className="group hidden min-h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/15 bg-[#4F46E5] px-4 text-sm font-bold text-white transition-colors hover:bg-[#4338CA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300 md:inline-flex"
           >
             Try HookTos AI
@@ -572,8 +572,8 @@ export default function Navbar() {
             >
               <div className="ml-3 border-l border-[#2962FF]/30 py-1 pl-3">
                 {[
-                  { href: "/hashtag", label: "Trending Topics & Hashtags" },
-                  { href: "/audio", label: "Trending Audio" },
+                  { href: webPath("/hashtag"), label: "Trending Topics & Hashtags" },
+                  { href: webPath("/audio"), label: "Trending Audio" },
                 ].map(({ href, label }) => (
                   <Link
                     key={href}
@@ -609,7 +609,7 @@ export default function Navbar() {
               );
             })}
             <Link
-              href={APP_URL}
+              href="/"
               tabIndex={isOpen ? 0 : -1}
               onClick={() => setIsOpen(false)}
               className="group inline-flex min-h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/15 bg-[#4F46E5] px-4 text-sm font-bold text-white transition-colors hover:bg-[#4338CA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300"

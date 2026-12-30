@@ -7,7 +7,7 @@ import {
   breadcrumbSchema,
   faqSchema,
 } from "@/lib/seo/schema";
-import { APP_URL } from "@/lib/app-url";
+import { webPath } from "@hooktos/config/site";
 
 const publishedDate = "2026-12-15";
 const canonicalPath = "/hooks/instagram-reels/relationship-mental-health";
@@ -48,9 +48,9 @@ export default function RelationshipMentalHealthHooksPage() {
       <JsonLd
         data={[
           breadcrumbSchema([
-            { name: "Home", url: "/" },
-            { name: "Hooks", url: "/hooks" },
-            { name: "Instagram Reels", url: "/hooks/instagram-reels" },
+            { name: "Home", url: webPath("/") },
+            { name: "Hooks", url: webPath("/hooks") },
+            { name: "Instagram Reels", url: webPath("/hooks/instagram-reels") },
             { name: "Relationship and mental-health hooks", url: canonicalPath },
           ]),
           faqSchema(faqs),
@@ -66,11 +66,11 @@ export default function RelationshipMentalHealthHooksPage() {
       />
       <div className="mx-auto max-w-4xl">
         <nav aria-label="Breadcrumb" className="text-sm text-slate-400">
-          <Link href="/">Home</Link>
+          <Link href="/web">Home</Link>
           <span className="px-2 text-slate-600">/</span>
-          <Link href="/hooks">Hooks</Link>
+          <Link href={webPath("/hooks")}>Hooks</Link>
           <span className="px-2 text-slate-600">/</span>
-          <Link href="/hooks/instagram-reels">Instagram Reels</Link>
+          <Link href={webPath("/hooks/instagram-reels")}>Instagram Reels</Link>
           <span className="px-2 text-slate-600">/</span>
           <span className="text-slate-300">Relationship and mental health</span>
         </nav>
@@ -142,17 +142,17 @@ export default function RelationshipMentalHealthHooksPage() {
         >
           <Link
             className="text-blue-300 hover:text-blue-200"
-            href="/hooks/instagram-reels/curiosity"
+            href={webPath("/hooks/instagram-reels/curiosity")}
           >
             Curiosity gap hooks for relationship Reels
           </Link>
           <Link
             className="text-blue-300 hover:text-blue-200"
-            href="/blog/best-viral-video-hooks-for-reels-2026"
+            href={webPath("/blog/best-viral-video-hooks-for-reels-2026")}
           >
             Relationship hook examples for Reels and Shorts
           </Link>
-          <Link className="text-blue-300 hover:text-blue-200" href={APP_URL}>
+          <Link className="text-blue-300 hover:text-blue-200" href="/">
             Create a custom hook
           </Link>
         </nav>

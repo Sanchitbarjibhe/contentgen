@@ -3,6 +3,7 @@ import Link from "next/link";
 import JsonLd from "@/components/seo/JsonLd";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { breadcrumbSchema, itemListSchema } from "@/lib/seo/schema";
+import { webPath } from "@hooktos/config/site";
 
 export const metadata: Metadata = buildMetadata({
   title: "AI Creator Tools for Reels, TikTok & Shorts",
@@ -13,9 +14,9 @@ export const metadata: Metadata = buildMetadata({
 
 export default function ToolsPage() {
   const tools = [
-    { name: "AI Hook Generator", href: "/hooks", description: "Build platform-ready opening hooks." },
-    { name: "Trending Hashtags", href: "/hashtag", description: "Explore momentum across hashtag topics." },
-    { name: "Trending Audio", href: "/audio", description: "Find sounds used across short-form video." },
+    { name: "AI Hook Generator", href: webPath("/hooks"), description: "Build platform-ready opening hooks." },
+    { name: "Trending Hashtags", href: webPath("/hashtag"), description: "Explore momentum across hashtag topics." },
+    { name: "Trending Audio", href: webPath("/audio"), description: "Find sounds used across short-form video." },
   ];
 
   return (
@@ -23,8 +24,8 @@ export default function ToolsPage() {
       <JsonLd
         data={[
           breadcrumbSchema([
-            { name: "Home", url: "/" },
-            { name: "Tools", url: "/tools" },
+            { name: "Home", url: webPath("/") },
+            { name: "Tools", url: webPath("/tools") },
           ]),
           itemListSchema(
             "HookTos creator tools",
@@ -33,7 +34,7 @@ export default function ToolsPage() {
         ]}
       />
       <nav aria-label="Breadcrumb" className="text-sm text-slate-400">
-        <Link className="hover:text-white" href="/">Home</Link>
+        <Link className="hover:text-white" href="/web">Home</Link>
         <span className="px-2">/</span>
         <span className="text-slate-200">Tools</span>
       </nav>

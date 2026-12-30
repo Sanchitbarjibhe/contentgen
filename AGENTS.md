@@ -76,17 +76,17 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - Development app: `npm run dev:app`
 - Typecheck all: `npm run typecheck`
 - Lint all: `npm run lint`
-- Build web: `npm run build:web`
-- Build app: `npm run build:app`
-- Build all: `npm run build`
+- Build unified app: `npm run build`
+- Build standalone web: `npm run build:web`
+- Build both workspaces: `npm run build:all`
 - Prisma push: `npx prisma db push`
 - Prisma seed: `npx prisma db seed`
 
 ## Vercel
 
-- Public web project Root Directory: `apps/web`
-- Private app project Root Directory: `apps/app`
-- Set `NEXT_PUBLIC_APP_URL` on the web project to the app deployment origin (for example `https://app.hooktos.com`).
-- Set database, Clerk, Razorpay, Stripe, and analytics variables in both deployments when their features are used.
+- Use one Vercel project with Root Directory `apps/app`.
+- The app deployment serves the workspace at `/` and mounts `apps/web` pages at `/web` and `/web/*`.
+- Set `NEXT_PUBLIC_APP_URL` and `NEXT_PUBLIC_WEB_URL` to `https://hooktos.com`.
+- Set database, Clerk, Razorpay, Stripe, and analytics variables on this single deployment.
 
 Keep `RAZORPAY_KEY_SECRET` and `RAZORPAY_WEBHOOK_SECRET` server-only. Public API routes must remain in server route handlers under `src/app/api`.

@@ -1,6 +1,5 @@
 import React from 'react';
 import { buildMetadata } from '@/lib/seo/metadata';
-import { APP_URL } from "@/lib/app-url";
 
 export const metadata = buildMetadata({
   title: 'About | HookTos AI',
@@ -106,7 +105,7 @@ export default function AboutPage() {
                 <h2 className="text-3xl font-bold">Ready to Scale Your Reach?</h2>
                 <p className="text-slate-300">Start generating high-converting hooks for your Reels, Shorts, and TikToks today.</p>
                 <a
-                    href={APP_URL}
+                    href="/"
                     className="inline-block bg-blue-600 hover:bg-blue-500 text-white font-semibold px-8 py-3 rounded-xl transition shadow-lg shadow-blue-500/20"
                 >
                     Try HookTos AI Free

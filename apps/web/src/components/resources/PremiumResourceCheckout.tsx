@@ -2,11 +2,11 @@
 
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
+import { webPath } from "@hooktos/config/site";
 import { useRouter } from "next/navigation";
 import { Check, LockKeyhole, Sparkles } from "lucide-react";
 import type { RazorpayPaymentResponse } from "@hooktos/types/razorpay";
 import type { PremiumResourceCategory } from "@/data/resources";
-import { webPath } from "@hooktos/config/site";
 
 type CheckoutOrder = {
   orderId: string;
@@ -202,7 +202,7 @@ export default function PremiumResourceCheckout({
           </span>
           <Link
             className="inline-flex min-h-9 items-center justify-center rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white"
-            href={`/resources/${category}/${resourceSlug}`}
+            href={webPath(`/resources/${category}/${resourceSlug}`)}
           >
             View resource
           </Link>

@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, Copy } from "lucide-react";
-import { APP_URL } from "@/lib/app-url";
 
 export default function ResourceDetailActions({
   copyText,
@@ -43,7 +42,7 @@ export default function ResourceDetailActions({
         {generatorPrompt && (
           <Link
             className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-700 bg-white/[0.04] px-4 py-2 text-sm font-semibold text-slate-200 transition hover:border-indigo-400/40 hover:text-white"
-            href={`${APP_URL}?prompt=${encodeURIComponent(generatorPrompt)}`}
+            href={`/?prompt=${encodeURIComponent(generatorPrompt)}`}
           >
             Try in Generator <ArrowRight className="size-4" />
           </Link>

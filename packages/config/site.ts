@@ -19,5 +19,12 @@ export function webUrl(path = "/") {
 
 export function webPath(path: string) {
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  if (normalizedPath === "/") return WEB_BASE_PATH;
+  if (
+    normalizedPath === WEB_BASE_PATH ||
+    normalizedPath.startsWith(`${WEB_BASE_PATH}/`)
+  ) {
+    return normalizedPath;
+  }
   return `${WEB_BASE_PATH}${normalizedPath}`;
 }

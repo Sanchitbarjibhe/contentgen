@@ -3,10 +3,10 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Inter } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
-import "@hooktos/ui/globals.css";
+import "./globals.css";
 import GoogleAnalytics from "@hooktos/ui/GoogleAnalytics";
 import { hasClerkConfiguration } from "@hooktos/config/auth";
-import { Analytics } from "@vercel/analytics/next"
+import { Analytics } from "@vercel/analytics/next";
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
