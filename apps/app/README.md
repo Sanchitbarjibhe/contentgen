@@ -24,5 +24,10 @@ keys to enable sign-in and authenticated workspace features.
 The workspace shares the root Prisma schema at `../../prisma/schema.prisma`.
 Configure the database, Clerk, payment, and analytics environment variables
 for this Vercel project. `WEB_DEPLOYMENT_URL` must be the separate
-`apps/web` Vercel deployment origin (not `NEXT_PUBLIC_WEB_URL`). Payment keys
-and signature verification are handled only by server-side route handlers.
+`apps/web` Vercel deployment origin (for example,
+`https://<web-project>.vercel.app`), not the `hooktos.com` public origin or an
+app-project Vercel domain. Set `NEXT_PUBLIC_APP_URL` and `NEXT_PUBLIC_WEB_URL`
+to `https://hooktos.com`. The config rejects a `WEB_DEPLOYMENT_URL` that
+matches those public origins or the current Vercel app deployment domains.
+Payment keys and signature verification are handled only by server-side route
+handlers.

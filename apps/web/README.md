@@ -11,8 +11,11 @@ Shared support and social-link configuration lives in `@hooktos/config`.
 
 The Vercel Root Directory is `apps/web`. Do not assign this project the
 `hooktos.com` domain. Set `NEXT_PUBLIC_WEB_URL=https://hooktos.com` for
-canonical URLs; configure the web project's stable `.vercel.app` deployment
-origin as `WEB_DEPLOYMENT_URL` on the app project.
+canonical URLs and `NEXT_PUBLIC_APP_URL=https://hooktos.com` for workspace
+links. The app project's Root Directory is `apps/app` and it owns
+`hooktos.com`, so `/` remains the creator workspace. Set
+`WEB_DEPLOYMENT_URL` on the app project to this project's stable `.vercel.app`
+deployment origin; the app proxies `/web` and `/web/:path*` there.
 
 From the repository root, run `npm run dev:web`, `npm run typecheck`, or
 `npm run build:web`.

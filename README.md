@@ -41,13 +41,16 @@ Create two Vercel projects from this repository:
 1. Workspace/app project: Root Directory `apps/app`; assign `hooktos.com` as
    its production domain. Optionally add `app.hooktos.com` as an alias that
    redirects to `hooktos.com`. Set `NEXT_PUBLIC_APP_URL` and
-   `NEXT_PUBLIC_WEB_URL` to `https://hooktos.com`.
+   `NEXT_PUBLIC_WEB_URL` to `https://hooktos.com`. Set `WEB_DEPLOYMENT_URL` to
+   the public web project's stable Vercel deployment origin, such as
+   `https://<web-project>.vercel.app`.
 2. Public web project: Root Directory `apps/web`; do not assign it a public
-   custom domain. Set its `NEXT_PUBLIC_WEB_URL` to `https://hooktos.com`.
-   Copy the web project's stable Vercel deployment origin (its `.vercel.app`
-   URL) into `WEB_DEPLOYMENT_URL` on the app project. The app project rewrites
-   `/web/:path*` to that internal deployment at `/web/:path*`; never set this
-   variable to `https://hooktos.com`, because that would create a rewrite loop.
+   custom domain. Set `NEXT_PUBLIC_WEB_URL` and `NEXT_PUBLIC_APP_URL` to
+   `https://hooktos.com`. The app project rewrites both `/web` and
+   `/web/:path*` to the separate deployment origin; never set
+   `WEB_DEPLOYMENT_URL` to `https://hooktos.com` or an app-project Vercel
+   domain. The app build rejects a web deployment URL matching configured
+   public origins or Vercel app deployment domains.
 
 Configure database, Clerk, payment, and analytics variables as needed.
 `WEB_DEPLOYMENT_URL` is server-side; keep `RAZORPAY_KEY_SECRET` and

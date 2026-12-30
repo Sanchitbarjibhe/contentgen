@@ -24,6 +24,19 @@ const webDeploymentUrl =
   process.env.WEB_DEPLOYMENT_URL?.replace(/\/+$/, "") ||
   (process.env.NODE_ENV === "development" ? "http://localhost:3001" : undefined);
 
+function getOrigin(value) {
+  try {
+    return new URL(value).origin;
+  } catch {
+    return undefined;
+  }
+}
+
+function getVercelOrigin(value) {
+  if (!value) return undefined;
+  return getOrigin(value.includes("://") ? value : `https://${value}`);
+}
+
 if (process.env.VERCEL === "1" && !webDeploymentUrl) {
   throw new Error("Set WEB_DEPLOYMENT_URL to the apps/web deployment origin.");
 }
@@ -44,16 +57,24 @@ if (webDeploymentUrl) {
   if (
     deploymentOrigin.pathname !== "/" ||
     deploymentOrigin.search ||
-    deploymentOrigin.hash
+    deploymentOrigin.hash ||
+    deploymentOrigin.username ||
+    deploymentOrigin.password
   ) {
     throw new Error("WEB_DEPLOYMENT_URL must contain only the deployment origin.");
   }
+  const appOrigins = [
+    getOrigin(appUrl),
+    getOrigin(publicWebUrl),
+    getVercelOrigin(process.env.VERCEL_URL),
+    getVercelOrigin(process.env.VERCEL_BRANCH_URL),
+    getVercelOrigin(process.env.VERCEL_PROJECT_PRODUCTION_URL),
+  ].filter(Boolean);
   if (
-    deploymentOrigin.origin === new URL(appUrl).origin ||
-    deploymentOrigin.origin === new URL(publicWebUrl).origin
+    appOrigins.includes(deploymentOrigin.origin)
   ) {
     throw new Error(
-      "WEB_DEPLOYMENT_URL must target the web deployment, not the public HookTos domain.",
+      "WEB_DEPLOYMENT_URL must target the separate apps/web deployment, not an app or public HookTos origin.",
     );
   }
 }
