@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import OpenAI from "openai";
-import { getAllHookPages } from "../lib/pseo/data";
-import { similarityRatio } from "../lib/pseo/quality";
+import { getAllHookPages } from "../apps/web/src/lib/pseo/data";
+import { similarityRatio } from "../apps/web/src/lib/pseo/quality";
 
 type GeneratedContent = {
   intro: string;
@@ -73,7 +73,15 @@ async function main() {
   console.log(JSON.stringify(output, null, 2));
 
   if (!dryRun) {
-    const target = path.join(process.cwd(), "content", "pseo", `${platform}-${hookType}.json`);
+    const target = path.join(
+      process.cwd(),
+      "apps",
+      "web",
+      "src",
+      "content",
+      "pseo",
+      `${platform}-${hookType}.json`,
+    );
     const existing = getAllHookPages().find(
       (page) => page.platformSlug === platform && page.hookTypeSlug === hookType,
     );

@@ -1,0 +1,15 @@
+{
+  "name": "@hooktos/ui",
+  "version": "1.0.0",
+  "private": true,
+  "exports": {
+    "./ErrorBoundaries": "./ErrorBoundaries.tsx",
+    "./globals.css": "./globals.css",
+    "./gtag": "./gtag.ts",
+    "./GoogleAnalytics": "./GoogleAnalytics.tsx"
+  },
+  "dependencies": {
+    "next": "^16.5.2",
+    "react": "^19.3.1"
+  }
+}

@@ -52,3 +52,41 @@ Requirements:
 4. Run Migration & Seed:
 
    - Execute `npx prisma db push` and `npx prisma db seed` to establish the database connection.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
+
+# HookTos Monorepo
+
+## Workspaces
+
+- `apps/web`: public marketing, SEO, blog, resources, hooks, marketplace, pricing, legal, and public API routes.
+- `apps/app`: private Clerk/dashboard workspace. It has no public footer or crawlable marketing layout.
+- `packages/*`: shared configuration, UI, types, and utilities.
+
+## Commands
+
+- Install: `npm install`
+- Development web: `npm run dev:web`
+- Development app: `npm run dev:app`
+- Typecheck all: `npm run typecheck`
+- Lint all: `npm run lint`
+- Build unified app: `npm run build`
+- Build standalone web: `npm run build:web`
+- Build both workspaces: `npm run build:all`
+- Prisma push: `npx prisma db push`
+- Prisma seed: `npx prisma db seed`
+
+## Vercel
+
+- Use one Vercel project with Root Directory `apps/app`.
+- The app deployment serves the workspace at `/` and mounts `apps/web` pages at `/web` and `/web/*`.
+- Set `NEXT_PUBLIC_APP_URL` and `NEXT_PUBLIC_WEB_URL` to `https://hooktos.com`.
+- Set database, Clerk, Razorpay, Stripe, and analytics variables on this single deployment.
+
+Keep `RAZORPAY_KEY_SECRET` and `RAZORPAY_WEBHOOK_SECRET` server-only. Public API routes must remain in server route handlers under `src/app/api`.

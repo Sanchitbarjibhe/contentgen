@@ -1,0 +1,11 @@
+{
+  "name": "@hooktos/db",
+  "version": "1.0.0",
+  "private": true,
+  "exports": {
+    ".": "./index.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.20.0"
+  }
+}
