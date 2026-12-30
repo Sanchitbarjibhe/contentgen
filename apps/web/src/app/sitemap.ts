@@ -1,6 +1,5 @@
 import type { MetadataRoute } from "next";
-import fs from "node:fs";
-import path from "node:path";
+import { BlogPosts } from "@/lib/BlogPosts";
 import { PLATFORMS } from "@/lib/hook-pages";
 import { getAllHookPages } from "@/lib/pseo/data";
 import { marketplaceCategories } from "@/optimizations/SEO/marketplace-categories";
@@ -13,48 +12,6 @@ import { nicheResources } from "@/data/niche-resources";
 import { prisma } from "@hooktos/db";
 
 export const revalidate = 3600;
-
-type FrontMatter = {
-  slug?: string;
-  date?: string;
-  updated?: string;
-  draft?: string;
-  cover?: string;
-};
-
-const BLOG_DIR =
-  [
-    path.join(process.cwd(), "src", "content", "blogs"),
-    path.resolve(process.cwd(), "..", "web", "src", "content", "blogs"),
-    path.resolve(process.cwd(), "apps", "web", "src", "content", "blogs"),
-  ].find(fs.existsSync) ?? path.join(process.cwd(), "src", "content", "blogs");
-
-function readFrontMatter(content: string): FrontMatter {
-  const match = content.match(/^---\s*\r?\n([\s\S]*?)\r?\n---/);
-  if (!match) return {};
-  const data: Record<string, string> = {};
-  for (const line of match[1].split(/\r?\n/)) {
-    const kv = line.match(/^([A-Za-z_][\w-]*)\s*:\s*(.*)$/);
-    if (!kv) continue;
-    data[kv[1]] = kv[2]
-      .replace(/\s+#.*$/, "")
-      .trim()
-      .replace(/^["']|["']$/g, "");
-  }
-  return data;
-}
-
-function toDate(value: string | undefined, fallback: Date): Date {
-  if (!value) return fallback;
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? fallback : date;
-}
-
-function absoluteUrl(url: string): string {
-  return /^https?:\/\//i.test(url)
-    ? url
-    : `${SITE.webUrl}${url.startsWith("/") ? "" : "/"}${url}`;
-}
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const buildTime = new Date();
@@ -138,41 +95,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }),
   );
 
-  let blogEntries: MetadataRoute.Sitemap = [];
-  if (fs.existsSync(BLOG_DIR)) {
-    blogEntries = fs
-      .readdirSync(BLOG_DIR)
-      .filter((file) => /\.(md|mdx)$/i.test(file) && !file.startsWith("_"))
-      .flatMap((file): MetadataRoute.Sitemap => {
-        const fullPath = path.join(BLOG_DIR, file);
-        const raw = fs.readFileSync(fullPath, "utf8");
-        const frontMatter = readFrontMatter(raw);
-        if (frontMatter.draft === "true") return [];
-
-        const fileSlug = file
-          .replace(/(?:\.(?:md|mdx))+$/i, "")
-          .replace(/_/g, "-")
-          .replace(/-+/g, "-")
-          .toLowerCase();
-        const slug = (frontMatter.slug ?? fileSlug)
-          .replace(/_/g, "-")
-          .replace(/-+/g, "-")
-          .toLowerCase();
-        const fileTime = fs.statSync(fullPath).mtime;
-        const published = toDate(frontMatter.date, fileTime);
-        const lastModified = toDate(frontMatter.updated, published);
-
-        return [{
-          url: `${SITE.webUrl}/blog/${slug}`,
-          changeFrequency: "monthly",
-          priority: 0.7,
-          lastModified,
-          ...(frontMatter.cover
-            ? { images: [absoluteUrl(frontMatter.cover)] }
-            : {}),
-        }];
-      });
-  }
+  const blogEntries: MetadataRoute.Sitemap = BlogPosts.map((post) => ({
+    url: `${SITE.webUrl}/blog/${post.slug}`,
+    changeFrequency: "monthly",
+    priority: 0.7,
+    lastModified: new Date(post.date),
+  }));
 
   return [
     ...staticEntries,
