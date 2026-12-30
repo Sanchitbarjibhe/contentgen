@@ -1,5 +1,5 @@
-import { getAllHookPages } from "../lib/pseo/data";
-import { failingChecks } from "../lib/pseo/quality";
+import { getAllHookPages } from "../apps/web/src/lib/pseo/data";
+import { failingChecks } from "../apps/web/src/lib/pseo/quality";
 
 const pages = getAllHookPages();
 

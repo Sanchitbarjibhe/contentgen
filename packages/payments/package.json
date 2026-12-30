@@ -1,0 +1,12 @@
+{
+  "name": "@hooktos/payments",
+  "version": "1.0.0",
+  "private": true,
+  "exports": {
+    "./razorpay": "./razorpay.ts"
+  },
+  "dependencies": {
+    "razorpay": "^2.9.8",
+    "server-only": "^0.0.1"
+  }
+}
