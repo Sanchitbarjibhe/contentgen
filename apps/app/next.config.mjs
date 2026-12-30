@@ -169,6 +169,10 @@ const nextConfig = {
     if (!webDeploymentUrl) return [];
     return [
       {
+        source: "/web",
+        destination: `${webDeploymentUrl}/web`,
+      },
+      {
         source: "/web/:path*",
         destination: `${webDeploymentUrl}/web/:path*`,
       },
